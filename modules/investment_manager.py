@@ -65,6 +65,11 @@ def update_capital(inv_id: int, new_capital: float):
         conn.execute("UPDATE investments SET capital=? WHERE id=?", (new_capital, inv_id))
 
 
+def update_interest_rate(inv_id: int, new_interest_rate: float):
+    with get_conn() as conn:
+        conn.execute("UPDATE investments SET interest_rate=? WHERE id=?", (new_interest_rate, inv_id))
+
+
 def deactivate_investment(inv_id: int):
     with get_conn() as conn:
         conn.execute("UPDATE investments SET active=0 WHERE id=?", (inv_id,))

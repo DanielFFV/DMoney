@@ -14,7 +14,7 @@ from ui.dashboard import (
     render_header, render_monthly_summary, render_debts_table,
     render_investments_table, render_expense_breakdown, console
 )
-from ui.formatters import month_name, cop
+from ui.formatters import month_name, cop, pct
 from modules import income_manager, expense_manager, debt_manager, investment_manager
 from modules.summary_engine import get_monthly_summary
 from config.settings import (
@@ -181,8 +181,9 @@ def menu_inversiones():
         rprint(" 1. Registrar inversión / bolsillo")
         rprint(" 2. Ver inversiones activas")
         rprint(" 3. Actualizar capital")
-        rprint(" 4. Volver")
-        choice = Prompt.ask("Opción", choices=["1", "2", "3", "4"])
+        rprint(" 4. Actualizar tasa de interes EA")
+        rprint(" 5. Volver")
+        choice = Prompt.ask("Opción", choices=["1", "2", "3", "4","5"])
 
         if choice == "1":
             rprint("\n[bold]Plataforma:[/bold]")
@@ -216,6 +217,20 @@ def menu_inversiones():
                 new_cap = FloatPrompt.ask("Nuevo capital (COP)")
                 investment_manager.update_capital(investments[idx - 1]["id"], new_cap)
                 rprint("[green]✓ Capital actualizado[/green]")
+
+        elif choice == "4":
+            investments = investment_manager.get_active_investments()
+            if not investments:
+                rprint("[dim]Sin inversiones activas.[/dim]")
+                continue
+            for i, inv in enumerate(investments, 1):
+                rprint(f"  {i}. {inv['platform']} — {inv['name']} ({pct(inv['interest_rate'])})")
+            idx = IntPrompt.ask("¿Cuál actualizar?", default=1)
+            if 1 <= idx <= len(investments):
+                new_interest = FloatPrompt.ask(f"Nueva tasa de interés (ej: 0.095 para 9.5%)")
+                investment_manager.update_interest_rate(investments[idx - 1]["id"], new_interest/100)
+                rprint("[green]✓ Interés ES actualizado[/green]")
+
         else:
             break
 
