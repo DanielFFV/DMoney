@@ -58,8 +58,8 @@ class Debt(Base):
     # Pago mínimo
     minimum_payment: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     minimum_payment_pct: Mapped[Optional[Decimal]] = mapped_column(
-        Numeric(5, 2), nullable=True
-    )  # Porcentaje del saldo
+        Numeric(10, 6), nullable=True
+    )  # Porcentaje del saldo (consistente con otras tasas)
     # Estado
     is_active: Mapped[bool] = mapped_column(default=True, nullable=False)
     is_closed: Mapped[bool] = mapped_column(default=False, nullable=False)

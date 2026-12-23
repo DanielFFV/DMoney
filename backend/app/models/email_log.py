@@ -23,12 +23,12 @@ class EmailIngestionLog(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     # Identificadores de Gmail
-    gmail_message_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    gmail_message_id: Mapped[str] = mapped_column(String(255), nullable=False)
     gmail_thread_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    content_hash: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     # Remitente
     sender: Mapped[str] = mapped_column(String(255), nullable=False)
-    sender_domain: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    sender_domain: Mapped[str] = mapped_column(String(100), nullable=False)
     # Validación SPF/DKIM/DMARC
     spf_pass: Mapped[Optional[bool]] = mapped_column(nullable=True)
     dkim_pass: Mapped[Optional[bool]] = mapped_column(nullable=True)
@@ -43,7 +43,7 @@ class EmailIngestionLog(Base):
     validation_result: Mapped[str] = mapped_column(
         String(20), nullable=False
     )  # success, failed, queued, needs_review
-    review_queue_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True, index=True)
+    review_queue_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     # Entidad creada
     created_entity_type: Mapped[Optional[str]] = mapped_column(
@@ -52,7 +52,7 @@ class EmailIngestionLog(Base):
     created_entity_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     # Metadatos
     received_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, index=True
+        DateTime(timezone=True), nullable=False
     )
     processed_at: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
@@ -66,6 +66,7 @@ class EmailIngestionLog(Base):
         Index("ix_email_logs_received", "received_at"),
         Index("ix_email_logs_validation", "validation_result"),
         Index("ix_email_logs_review_queue", "review_queue_id"),
+        Index("ix_email_logs_content_hash", "content_hash"),
         # Unicidad por message_id para evitar duplicados
         Index("ix_email_logs_message_id", "gmail_message_id", unique=True),
     )

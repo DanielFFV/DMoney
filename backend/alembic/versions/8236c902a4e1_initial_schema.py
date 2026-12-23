@@ -65,7 +65,6 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_email_ingestion_logs_content_hash'), 'email_ingestion_logs', ['content_hash'], unique=False)
-    op.create_index(op.f('ix_email_ingestion_logs_gmail_message_id'), 'email_ingestion_logs', ['gmail_message_id'], unique=False)
     op.create_index(op.f('ix_email_ingestion_logs_received_at'), 'email_ingestion_logs', ['received_at'], unique=False)
     op.create_index(op.f('ix_email_ingestion_logs_review_queue_id'), 'email_ingestion_logs', ['review_queue_id'], unique=False)
     op.create_index(op.f('ix_email_ingestion_logs_sender_domain'), 'email_ingestion_logs', ['sender_domain'], unique=False)
@@ -168,7 +167,12 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('(CURRENT_TIMESTAMP)'), nullable=False),
     sa.ForeignKeyConstraint(['user_id'], ['users.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id')
+    sa.PrimaryKeyConstraint('id'),
+    sa.CheckConstraint(
+        "(flow_type IN ('income', 'investment') AND amount > 0) OR "
+        "(flow_type IN ('expense', 'debt_payment', 'bill', 'transfer') AND amount < 0)",
+        name='ck_cash_flows_amount_sign'
+    )
     )
     op.create_index(op.f('ix_cash_flows_flow_type'), 'cash_flows', ['flow_type'], unique=False)
     op.create_index(op.f('ix_cash_flows_projection_date'), 'cash_flows', ['projection_date'], unique=False)
@@ -197,7 +201,7 @@ def upgrade() -> None:
     sa.Column('paid_installments', sa.Integer(), nullable=False),
     sa.Column('installment_amount', sa.BigInteger(), nullable=True),
     sa.Column('minimum_payment', sa.BigInteger(), nullable=True),
-    sa.Column('minimum_payment_pct', sa.Numeric(precision=5, scale=2), nullable=True),
+    sa.Column('minimum_payment_pct', sa.Numeric(precision=10, scale=6), nullable=True),
     sa.Column('is_active', sa.Boolean(), nullable=False),
     sa.Column('is_closed', sa.Boolean(), nullable=False),
     sa.Column('closed_at', sa.DateTime(timezone=True), nullable=True),
@@ -453,7 +457,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_email_ingestion_logs_sender_domain'), table_name='email_ingestion_logs')
     op.drop_index(op.f('ix_email_ingestion_logs_review_queue_id'), table_name='email_ingestion_logs')
     op.drop_index(op.f('ix_email_ingestion_logs_received_at'), table_name='email_ingestion_logs')
-    op.drop_index(op.f('ix_email_ingestion_logs_gmail_message_id'), table_name='email_ingestion_logs')
     op.drop_index(op.f('ix_email_ingestion_logs_content_hash'), table_name='email_ingestion_logs')
     op.drop_table('email_ingestion_logs')
     op.drop_index('ix_annual_constants_valid_to', table_name='annual_constants')

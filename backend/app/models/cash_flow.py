@@ -5,6 +5,7 @@ from typing import Optional
 
 from sqlalchemy import (
     BigInteger,
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
@@ -68,4 +69,9 @@ class CashFlow(Base):
         Index("ix_cash_flows_user_date", "user_id", "projection_date"),
         Index("ix_cash_flows_user_type", "user_id", "flow_type"),
         Index("ix_cash_flows_source", "source_type", "source_id"),
+        CheckConstraint(
+            "(flow_type IN ('income', 'investment') AND amount > 0) OR "
+            "(flow_type IN ('expense', 'debt_payment', 'bill', 'transfer') AND amount < 0)",
+            name="ck_cash_flows_amount_sign"
+        ),
     )

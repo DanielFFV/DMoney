@@ -1,6 +1,6 @@
 """Initial schema
 
-Revision ID: 0001
+Revision ID: 8236c902a4e1
 Revises: 
 Create Date: 2025-01-15 10:30:00.000000
 
@@ -8,7 +8,7 @@ Create Date: 2025-01-15 10:30:00.000000
 import sqlalchemy as sa
 from alembic import op
 
-revision = '0001'
+revision = '8236c902a4e1'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -105,7 +105,7 @@ def upgrade() -> None:
     
     # Email ingestion log table
     op.create_table(
-        'email_ingestion_log',
+        'email_ingestion_logs',
         sa.Column('id', sa.Integer(), nullable=False),
         sa.Column('gmail_message_id', sa.String(255), nullable=False),
         sa.Column('content_hash', sa.String(64), nullable=False),
@@ -113,14 +113,13 @@ def upgrade() -> None:
         sa.Column('result', sa.String(20), nullable=False),
         sa.Column('reason', sa.Text(), nullable=True),
         sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
-        sa.PrimaryKeyConstraint('id', name='pk_email_ingestion_log'),
+        sa.PrimaryKeyConstraint('id', name='pk_email_ingestion_logs'),
     )
-    op.create_index('ix_email_ingestion_log_message_id', 'email_ingestion_log', ['gmail_message_id'])
-    op.create_index('ix_email_ingestion_log_content_hash', 'email_ingestion_log', ['content_hash'])
+    # Indexes are defined in the model's __table_args__ to avoid duplicates
 
 
 def downgrade() -> None:
-    op.drop_table('email_ingestion_log')
+    op.drop_table('email_ingestion_logs')
     op.drop_table('transactions')
     op.drop_table('annual_parameters')
     op.drop_table('categories')
