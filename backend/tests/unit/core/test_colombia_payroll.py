@@ -33,7 +33,7 @@ async def constants_2025(session) -> Constants:
         davibank_ea_rate=0.2569,
         valid_from=datetime(2025, 1, 1, tzinfo=UTC),
         valid_to=datetime(2025, 12, 31, 23, 59, 59, tzinfo=UTC),
-        source_url="https://www.mincitos.gov.co",
+        source_url="https://www.mincit.gov.co",
         source_description="Decreto 1625 de 2016 y resoluciones 2025",
     )
     session.add(const)
@@ -45,10 +45,6 @@ async def constants_2025(session) -> Constants:
         smmlv=const.smmlv,
         aux_transporte=const.aux_transporte,
         uvt=const.uvt,
-        davibank_fee=const.davibank_fee,
-        davibank_insurance=const.davibank_insurance,
-        davibank_mv_rate=const.davibank_mv_rate,
-        davibank_ea_rate=const.davibank_ea_rate,
     )
 
 
@@ -84,10 +80,6 @@ class TestConstants:
         assert hasattr(const, "smmlv")
         assert hasattr(const, "aux_transporte")
         assert hasattr(const, "uvt")
-        assert hasattr(const, "davibank_fee")
-        assert hasattr(const, "davibank_insurance")
-        assert hasattr(const, "davibank_mv_rate")
-        assert hasattr(const, "davibank_ea_rate")
 
 
 class TestIBC:

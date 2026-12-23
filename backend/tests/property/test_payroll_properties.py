@@ -31,10 +31,6 @@ CONSTANTS_2025 = Constants(
     smmlv=1_423_500,
     aux_transporte=200_000,
     uvt=49_799,
-    davibank_fee=15_000,
-    davibank_insurance=5_000,
-    davibank_mv_rate=0.0193,
-    davibank_ea_rate=0.2569,
 )
 
 # Estrategias para salarios base (1M a 100M COP)
@@ -77,12 +73,12 @@ def test_ibc_transport_allowance_logic(base_salary: int) -> None:
 @COMMON_SETTINGS
 @given(ibc=st.integers(min_value=1_000_000, max_value=200_000_000))
 def test_health_pension_4_percent(ibc: int) -> None:
-    """Salud y pensión son exactamente 4% del IBC (entero)."""
+    """Salud y pensión son 4% del IBC redondeado al entero más cercano."""
     const = CONSTANTS_2025
     health = calc_health(ibc, const)
     pension = calc_pension(ibc, const)
 
-    expected = (ibc * 4) // 100
+    expected = int(round(ibc * 4 / 100))
     assert health == expected
     assert pension == expected
     assert isinstance(health, int)
@@ -101,9 +97,9 @@ def test_solidarity_brackets(ibc: int) -> None:
     if ibc <= four_smlmv:
         assert solidarity == 0
     elif ibc <= sixteen_smlmv:
-        assert solidarity == (ibc * 1) // 100
+        assert solidarity == int(round(ibc * 1 / 100))
     else:
-        assert solidarity == (ibc * 2) // 100
+        assert solidarity == int(round(ibc * 2 / 100))
 
 
 @COMMON_SETTINGS

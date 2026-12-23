@@ -47,10 +47,11 @@ def upgrade() -> None:
                 'smmlv': 1_423_500,           # SMLMV 2025
                 'aux_transporte': 200_000,     # Auxilio transporte 2025
                 'uvt': 49_799,                 # UVT 2025
-                'davibank_fee': 15_000,        # Cuota manejo Davibank (estimado)
-                'davibank_insurance': 5_000,   # Seguro Davibank (estimado)
-                'davibank_mv_rate': 0.0193,    # Tasa MV Davibank
-                'davibank_ea_rate': 0.2569,    # Tasa EA Davibank
+                # Davibank fields: placeholder estimates - TODO: validate against >=3 real statements
+                'davibank_fee': 15_000,        # Cuota manejo Davibank (estimado - TODO: validate)
+                'davibank_insurance': 5_000,   # Seguro Davibank (estimado - TODO: validate)
+                'davibank_mv_rate': 0.0193,    # Tasa MV Davibank (estimado - TODO: validate)
+                'davibank_ea_rate': 0.2569,    # Tasa EA Davibank (estimado - TODO: validate)
                 'valid_from': datetime(2025, 1, 1, tzinfo=UTC),
                 'valid_to': datetime(2025, 12, 31, 23, 59, 59, tzinfo=UTC),
                 'source_url': 'https://www.mincit.gov.co',

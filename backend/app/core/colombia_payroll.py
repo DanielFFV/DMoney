@@ -21,10 +21,6 @@ class Constants:
     smmlv: int
     aux_transporte: int
     uvt: int
-    davibank_fee: int
-    davibank_insurance: int
-    davibank_mv_rate: Decimal
-    davibank_ea_rate: Decimal
 
 
 async def get_constants(session: AsyncSession, year: int) -> Constants:
@@ -53,33 +49,34 @@ async def get_constants(session: AsyncSession, year: int) -> Constants:
         smmlv=row.smmlv,
         aux_transporte=row.aux_transporte,
         uvt=row.uvt,
-        davibank_fee=row.davibank_fee,
-        davibank_insurance=row.davibank_insurance,
-        davibank_mv_rate=row.davibank_mv_rate,
-        davibank_ea_rate=row.davibank_ea_rate,
     )
 
 
-def calc_ibc(base_salary: int, constants: Constants) -> int:
+def calc_ibc(base_salary: int, constants: Constants, days_worked: int = 30) -> int:
     """
-    Calcula el IBC (Ingreso Base de Cotización).
+    Calcula el IBC (Ingreso Base de Cotización) prorrateado por días trabajados.
 
     Reglas:
-    - Si salario <= 2 SMLMV: IBC = salario + auxilio transporte
-    - Si salario > 2 SMLMV: IBC = salario (sin auxilio transporte)
+    - Si salario <= 2 SMLMV: IBC = salario + auxilio transporte (ambos prorrateados)
+    - Si salario > 2 SMLMV: IBC = salario (sin auxilio transporte, prorrateado)
 
     Args:
         base_salary: Salario base mensual en COP
         constants: Constantes del año vigente
+        days_worked: Días laborados en el período (default 30)
 
     Returns:
-        IBC en COP (entero)
+        IBC en COP (entero, prorrateado)
     """
     two_smlmv = constants.smmlv * 2
 
+    # Prorratear salario base y auxilio transporte por días trabajados
+    prorated_salary = (base_salary * days_worked) // 30
+
     if base_salary <= two_smlmv:
-        return base_salary + constants.aux_transporte
-    return base_salary
+        prorated_transport = (constants.aux_transporte * days_worked) // 30
+        return prorated_salary + prorated_transport
+    return prorated_salary
 
 
 def calc_health(ibc: int, constants: Constants) -> int:
@@ -91,9 +88,9 @@ def calc_health(ibc: int, constants: Constants) -> int:
         constants: Constantes del año vigente
 
     Returns:
-        Aporte salud en COP (entero, redondeado)
+        Aporte salud en COP (entero, redondeado al más cercano)
     """
-    return int((ibc * 4) // 100)
+    return int(round(ibc * 4 / 100))
 
 
 def calc_pension(ibc: int, constants: Constants) -> int:
@@ -105,9 +102,9 @@ def calc_pension(ibc: int, constants: Constants) -> int:
         constants: Constantes del año vigente
 
     Returns:
-        Aporte pensión en COP (entero, redondeado)
+        Aporte pensión en COP (entero, redondeado al más cercano)
     """
-    return int((ibc * 4) // 100)
+    return int(round(ibc * 4 / 100))
 
 
 def calc_solidarity(ibc: int, constants: Constants) -> int:
@@ -124,7 +121,7 @@ def calc_solidarity(ibc: int, constants: Constants) -> int:
         constants: Constantes del año vigente
 
     Returns:
-        Aporte solidaridad en COP (entero)
+        Aporte solidaridad en COP (entero, redondeado al más cercano)
     """
     four_smlmv = constants.smmlv * 4
     sixteen_smlmv = constants.smmlv * 16
@@ -132,9 +129,9 @@ def calc_solidarity(ibc: int, constants: Constants) -> int:
     if ibc <= four_smlmv:
         return 0
     elif ibc <= sixteen_smlmv:
-        return int((ibc * 1) // 100)
+        return int(round(ibc * 1 / 100))
     else:
-        return int((ibc * 2) // 100)
+        return int(round(ibc * 2 / 100))
 
 
 def calc_retention(gross_monthly: int, constants: Constants) -> int:
@@ -188,8 +185,9 @@ def calc_retention(gross_monthly: int, constants: Constants) -> int:
         if base_gravable_uvt <= limit:
             if rate > 0:
                 # (exceso * tasa) + cuota_fija, todo en centésimas de UVT
+                # rate is percentage (e.g., 19 for 19%), so excess * rate gives hundredths of UVT
                 excess = base_gravable_uvt - excess_base
-                annual_retention_uvt_x100 = fixed_uvt_x100 + (excess * rate * 100) // 100
+                annual_retention_uvt_x100 = fixed_uvt_x100 + excess * rate
             break
 
     # Retención mensual en COP = (retención_anual_en_UVT_x100 * UVT) / (12 * 100)
@@ -251,17 +249,18 @@ def calculate_payslip(
         + other_earnings
     )
 
-    # IBC para aportes (solo salario base + auxilio transporte si aplica)
-    ibc = calc_ibc(base_salary, constants)
+    # IBC para aportes (solo salario base + auxilio transporte si aplica, prorrateado)
+    ibc = calc_ibc(base_salary, constants, days_worked)
 
     # Aportes (sobre IBC)
     health = calc_health(ibc, constants)
     pension = calc_pension(ibc, constants)
     solidarity = calc_solidarity(ibc, constants)
 
-    # Retención en la fuente (sobre total devengado mensual aprox)
-    # Usamos el total_earnings como base para retención
-    withholding = calc_retention(total_earnings, constants)
+    # Retención en la fuente (sobre salario base + auxilio transporte mensual regular)
+    # No usar total_earnings que incluye horas extra, bonos, comisiones (variable)
+    regular_monthly_gross = base_salary + transport_allowance
+    withholding = calc_retention(regular_monthly_gross, constants)
 
     # Total deducciones
     total_deductions = (
