@@ -1,0 +1,58 @@
+# Gitleaks configuration for FinControl
+# https://github.com/gitleaks/gitleaks
+
+[extend]
+# Use default rules from gitleaks
+useDefault = true
+
+[allowlist]
+description = "Allowlisted items for FinControl"
+paths = [
+    "(?i)(.env.example)",
+    "(?i)(README.md)",
+    "(?i)(CHANGELOG.md)",
+    "(?i)(docs/.*)",
+    "(?i)(.claude/.*)",
+    "(?i)(tests/fixtures/.*)",
+    "(?i)(evals/fixtures/.*)",
+]
+regexes = [
+    # Example/test values that are clearly not real secrets
+    "(?i)example",
+    "(?i)test",
+    "(?i)dummy",
+    "(?i)placeholder",
+    "(?i)change-me",
+    "(?i)your-.*-key",
+    "(?i)dev-secret",
+]
+
+[[rules]]
+description = "JWT Secret Key"
+regex = '''(?i)(jwt[_-]?secret|jwt[_-]?key)['"\s:=]+[a-zA-Z0-9\-_=]{32,}'''
+tags = ["jwt", "secret"]
+
+[[rules]]
+description = "Database URL with credentials"
+regex = '''(postgres|mysql|mongodb)://[^:]+:[^@]+@'''
+tags = ["database", "credentials"]
+
+[[rules]]
+description = "Google OAuth Client Secret"
+regex = '''(?i)(google[_-]?client[_-]?secret)['"\s:=]+[a-zA-Z0-9\-_]{24,}'''
+tags = ["google", "oauth", "secret"]
+
+[[rules]]
+description = "Fernet Encryption Key"
+regex = '''(?i)(fernet[_-]?key|encryption[_-]?key)['"\s:=]+[a-zA-Z0-9\-_=]{32,}'''
+tags = ["encryption", "secret"]
+
+[[rules]]
+description = "LLM API Key"
+regex = '''(?i)(llm[_-]?api[_-]?key|openai[_-]?api[_-]?key)['"\s:=]+[a-zA-Z0-9\-_]{20,}'''
+tags = ["llm", "api", "secret"]
+
+[[rules]]
+description = "Generic API Key"
+regex = '''(?i)(api[_-]?key|api[_-]?secret)['"\s:=]+[a-zA-Z0-9\-_]{20,}'''
+tags = ["api", "secret"]

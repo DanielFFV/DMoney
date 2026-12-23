@@ -1,92 +1,143 @@
-# DMoney 💰
-**Gestión financiera personal — Python CLI profesional**
+# FinControl
 
-## Características
+Plataforma de finanzas personales con FastAPI (backend) + React (frontend).
 
-- Registro de ingresos por categoría (sueldo, extras, retiros)
-- Seguimiento de gastos mensuales con desglose por categoría
-- Gestión de deudas y tarjetas de crédito con plan de amortización automático
-- Seguimiento de inversiones (Lulo Bank, NU Bank, Trii, Ualá) con cálculos de tasa EA/MV/Diaria
-- Resumen financiero mensual con puntaje de salud financiera
-- Importador directo desde tu Excel `Contabilidad_2025.xlsx`
+## Arquitectura
 
-## Instalación
+- **Backend**: FastAPI + SQLAlchemy 2.0 + Alembic + Pydantic v2
+- **Frontend**: React 18 + TypeScript + Vite + TanStack Query + Zod
+- **Base de datos**: SQLite (dev) / PostgreSQL (prod)
+- **Autenticación**: Argon2id + JWT rotativo (PyJWT)
+- **Dinero**: Enteros en COP o `Decimal` — nunca `float`
+
+## Requisitos
+
+- Python 3.12+
+- Node.js 22+
+- Docker (opcional)
+
+## Inicio rápido
+
+### Con Docker (recomendado)
 
 ```bash
-# 1. Clonar o descomprimir el proyecto
-cd dmoney
+# Copiar variables de entorno
+cp backend/.env.example backend/.env
+# Editar backend/.env con tus valores
 
-# 2. Crear entorno virtual (recomendado)
+# Levantar servicios
+docker-compose up -d
+
+# API disponible en http://localhost:8000
+# Frontend en http://localhost:5173
+# Docs API en http://localhost:8000/docs
+```
+
+### Desarrollo local
+
+```bash
+# Backend
+cd backend
 python -m venv .venv
-source .venv/bin/activate        # macOS/Linux
-.venv\Scripts\activate           # Windows
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+cp .env.example .env
+# Editar .env
+alembic upgrade head
+uvicorn app.api.main:app --reload
 
-# 3. Instalar dependencias
-pip install -r requirements.txt
+# Frontend (en otra terminal)
+cd frontend
+npm install
+npm run dev
+```
 
-# 4. Ejecutar
-python main.py
+## Comandos de calidad (Backend)
+
+```bash
+cd backend
+
+# Lint + format
+ruff check . && ruff format --check .
+
+# Tipos
+mypy --strict .
+
+# Import linter (arquitectura)
+lint-imports
+
+# Tests con cobertura
+pytest --cov --cov-fail-under=80
+
+# Todo junto
+ruff check . && ruff format --check . && mypy --strict . && lint-imports && pytest --cov --cov-fail-under=80
+```
+
+## Comandos de calidad (Frontend)
+
+```bash
+cd frontend
+
+# Lint + tipos + tests
+npm run lint && npx tsc --noEmit && npm test
 ```
 
 ## Estructura del proyecto
 
 ```
-dmoney/
-├── main.py                    # Punto de entrada (menú principal)
-├── requirements.txt
-├── config/
-│   └── settings.py            # Categorías, plataformas, configuración
-├── core/
-│   ├── database.py            # SQLite — conexión y esquema
-│   └── exceptions.py          # Excepciones de dominio
-├── models/                    # (Extensión futura: ORM o dataclasses)
-├── modules/
-│   ├── income_manager.py      # CRUD de ingresos
-│   ├── expense_manager.py     # CRUD de gastos
-│   ├── debt_manager.py        # Deudas, TC, plan de pagos
-│   ├── investment_manager.py  # Inversiones y bolsillos
-│   └── summary_engine.py      # Estado financiero consolidado
-├── ui/
-│   ├── dashboard.py           # Tablas y paneles Rich
-│   └── formatters.py          # Formato COP, porcentajes, colores
-└── utils/
-    ├── financial_calc.py      # Cálculos: EA→MV, interés compuesto
-    ├── validators.py          # Validación de montos y tasas
-    └── excel_importer.py      # Migración desde tu xlsx actual
+fincontrol-agentic/
+├── backend/
+│   ├── app/
+│   │   ├── api/           # Routers FastAPI
+│   │   ├── services/      # Casos de uso
+│   │   ├── domain/        # Lógica de negocio PURA
+│   │   │   ├── models/    # Entidades de dominio
+│   │   │   └── repositories/  # Protocolos (interfaces)
+│   │   ├── core/          # Utilidades puras (financial_calc, security, config)
+│   │   ├── infrastructure/    # Implementaciones concretas
+│   │   │   ├── database/  # SQLAlchemy, modelos DB
+│   │   │   └── repositories/  # Repositorios SQL
+│   │   └── integrations/  # Clientes externos (Gmail, Davibank parsers)
+│   ├── tests/             # Tests (unit, integration, e2e)
+│   ├── pyproject.toml     # Configuración de calidad
+│   ├── requirements.txt   # Dependencias para pip-audit
+│   ├── alembic.ini        # Configuración migraciones
+│   └── CLAUDE.md          # Reglas para agentes
+├── frontend/
+│   ├── src/
+│   │   ├── pages/         # Páginas routadas
+│   │   ├── components/    # UI reutilizable
+│   │   ├── hooks/         # Lógica + TanStack Query
+│   │   ├── schemas/       # Zod schemas
+│   │   └── api/           # Cliente tipado
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── .claude/
+│   ├── agents/            # 11 agentes especializados
+│   └── skills/            # 9 skills del proyecto
+├── .github/workflows/ci.yml  # Pipeline CI completo
+├── Dockerfile
+├── docker-compose.yml
+└── README.md
 ```
 
-## Importar tu Excel actual
+## Agentes y Skills
 
-Al ejecutar la opción `6. Importar desde Excel`, el sistema leerá automáticamente:
+Ver `.claude/agents/` y `.claude/skills/`.
 
-- **Hoja Ingresos** → tabla `incomes`
-- **Hoja Gastos** → tabla `expenses`
-- **Hoja Deudas** → tabla `debts` + planes de pago en `payment_plans`
-- **Hoja Inversiones** → tabla `investments`
+Agentes: architect, security-reviewer, domain-finance-validator, test-engineer, backend-dev, email-ingestion-dev, frontend-dev, code-reviewer, devops, docs-writer, eval-engineer.
 
-## Módulos futuros (arquitectura escalable)
+Skills: fincontrol-architecture, financial-math-cop, colombia-payroll-rules, davibank-email-formats, email-llm-extraction, security-baseline, python-clean-code, test-standards, db-migrations.
 
-| Módulo | Descripción |
-|--------|-------------|
-| `modules/budget_planner.py` | Presupuesto mensual por categoría |
-| `modules/goal_tracker.py` | Metas de ahorro con proyección |
-| `modules/tax_calculator.py` | Cálculo de retención en la fuente |
-| `utils/reports.py` | Exportación a Excel/PDF |
-| `ui/web_dashboard.py` | Dashboard web con FastAPI + Jinja2 |
+## CI/CD
 
-## Fórmulas financieras implementadas
+Pipeline en `.github/workflows/ci.yml` con jobs:
+- **backend**: ruff, mypy, lint-imports, pytest + coverage
+- **security**: gitleaks, bandit, semgrep, pip-audit
+- **frontend**: ESLint, tsc --strict, vitest, npm audit
+- **container**: Trivy scan (HIGH, CRITICAL)
 
-```python
-# Conversión EA → MV
-mv = (1 + ea) ** (1/12) - 1
+## Licencia
 
-# Interés compuesto
-vf = capital * (1 + tasa) ** periodos
-
-# Años para duplicar
-años = log(2) / log(1 + ea)
-```
-
-## Base de datos
-
-SQLite local (`dmoney.db`). Sin servidor, sin configuración. El archivo viaja contigo.
+Proyecto personal.
