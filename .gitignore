@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.coverage
+dist/
+build/
+*.egg-info/
+frontend/node_modules/
+.superpowers/
