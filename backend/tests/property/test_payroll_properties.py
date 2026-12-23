@@ -31,6 +31,10 @@ CONSTANTS_2025 = Constants(
     smmlv=1_423_500,
     aux_transporte=200_000,
     uvt=49_799,
+    davibank_fee=15_900,
+    davibank_insurance=2_500,
+    davibank_mv_rate=0.0215,
+    davibank_ea_rate=0.2875,
 )
 
 # Estrategias para salarios base (1M a 100M COP)

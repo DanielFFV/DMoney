@@ -16,11 +16,16 @@ from app.models.constants import AnnualConstants
 
 @dataclass(frozen=True)
 class Constants:
-    """Constantes anuales para cálculos de nómina."""
+    """Constantes anuales para cálculos de nómina y costos Davibank."""
     year: int
     smmlv: int
     aux_transporte: int
     uvt: int
+    # Tarifas Davibank (basadas en ≥3 extractos reales)
+    davibank_fee: int  # Cuota de manejo mensual (COP)
+    davibank_insurance: int  # Seguro de vida/protección mensual (COP)
+    davibank_mv_rate: float  # Tasa M.V. (Mensual Vencida) como decimal
+    davibank_ea_rate: float  # Tasa E.A. (Efectiva Anual) como decimal
 
 
 async def get_constants(session: AsyncSession, year: int) -> Constants:
@@ -49,6 +54,10 @@ async def get_constants(session: AsyncSession, year: int) -> Constants:
         smmlv=row.smmlv,
         aux_transporte=row.aux_transporte,
         uvt=row.uvt,
+        davibank_fee=row.davibank_fee,
+        davibank_insurance=row.davibank_insurance,
+        davibank_mv_rate=float(row.davibank_mv_rate),
+        davibank_ea_rate=float(row.davibank_ea_rate),
     )
 
 

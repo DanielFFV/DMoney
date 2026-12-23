@@ -45,6 +45,10 @@ async def constants_2025(session) -> Constants:
         smmlv=const.smmlv,
         aux_transporte=const.aux_transporte,
         uvt=const.uvt,
+        davibank_fee=const.davibank_fee,
+        davibank_insurance=const.davibank_insurance,
+        davibank_mv_rate=float(const.davibank_mv_rate),
+        davibank_ea_rate=float(const.davibank_ea_rate),
     )
 
 
