@@ -3,6 +3,7 @@ Pruebas de propiedades (Hypothesis) para colombia_payroll.
 Estas pruebas verifican invariantes matemáticas en miles de casos generados aleatoriamente.
 """
 
+from decimal import Decimal
 from datetime import datetime, timezone
 
 from hypothesis import HealthCheck, given, settings
@@ -33,8 +34,7 @@ CONSTANTS_2025 = Constants(
     uvt=49_799,
     davibank_fee=15_900,
     davibank_insurance=2_500,
-    davibank_mv_rate=0.0215,
-    davibank_ea_rate=0.2875,
+    davibank_mv_rate=Decimal("0.0215"),
 )
 
 # Estrategias para salarios base (1M a 100M COP)

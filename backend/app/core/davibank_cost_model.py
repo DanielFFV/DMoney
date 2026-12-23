@@ -4,15 +4,17 @@ Modelo de costos Davibank con parámetros editables desde la tabla annual_consta
 Cálculo simple: cuota_manejo + seguro + (balance * tasa_mv)
 """
 
+from decimal import ROUND_HALF_UP, Decimal
+
 from app.core.colombia_payroll import Constants
 
 
-def calculate_davibank_monthly_cost(balance: float, constants: Constants) -> dict[str, int]:
+def calculate_davibank_monthly_cost(balance: int, constants: Constants) -> dict[str, int]:
     """
     Calcula el costo mensual Davibank para un balance dado.
 
     Args:
-        balance: Balance de la cuenta en COP
+        balance: Balance de la cuenta en COP (entero)
         constants: Constantes del año vigente con tarifas Davibank
 
     Returns:
@@ -28,8 +30,12 @@ def calculate_davibank_monthly_cost(balance: float, constants: Constants) -> dic
     cuota_manejo = constants.davibank_fee
     seguro = constants.davibank_insurance
 
-    # Interés MV = balance * tasa_mv (redondeado al entero más cercano)
-    interes_mv = round(balance * constants.davibank_mv_rate)
+    # Interés MV = balance * tasa_mv (redondeado al entero más cercano con ROUND_HALF_UP)
+    interes_mv = int(
+        (Decimal(balance) * constants.davibank_mv_rate).quantize(
+            Decimal("1"), rounding=ROUND_HALF_UP
+        )
+    )
 
     total = cuota_manejo + seguro + interes_mv
 

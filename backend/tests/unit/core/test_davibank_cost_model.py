@@ -2,6 +2,8 @@
 Tests unitarios para davibank_cost_model.py - modelo de costos Davibank con parámetros editables.
 """
 
+from decimal import Decimal
+
 import pytest
 
 from app.core.colombia_payroll import Constants
@@ -21,8 +23,7 @@ class TestDavibankCostModel:
             uvt=49_799,
             davibank_fee=15_900,
             davibank_insurance=2_500,
-            davibank_mv_rate=0.0215,
-            davibank_ea_rate=0.2875,
+            davibank_mv_rate=Decimal("0.0215"),
         )
 
         # Balance de 5,000,000 COP
@@ -46,8 +47,7 @@ class TestDavibankCostModel:
             uvt=49_799,
             davibank_fee=15_900,
             davibank_insurance=2_500,
-            davibank_mv_rate=0.0215,
-            davibank_ea_rate=0.2875,
+            davibank_mv_rate=Decimal("0.0215"),
         )
 
         cost = calculate_davibank_monthly_cost(0, const)
@@ -66,8 +66,7 @@ class TestDavibankCostModel:
             uvt=49_799,
             davibank_fee=15_900,
             davibank_insurance=2_500,
-            davibank_mv_rate=0.0215,
-            davibank_ea_rate=0.2875,
+            davibank_mv_rate=Decimal("0.0215"),
         )
 
         with pytest.raises(ValueError, match="Balance no puede ser negativo"):
@@ -82,8 +81,7 @@ class TestDavibankCostModel:
             uvt=49_799,
             davibank_fee=15_900,
             davibank_insurance=2_500,
-            davibank_mv_rate=0.0215,
-            davibank_ea_rate=0.2875,
+            davibank_mv_rate=Decimal("0.0215"),
         )
 
         cost = calculate_davibank_monthly_cost(1_000_000, const)
@@ -100,8 +98,7 @@ class TestDavibankCostModel:
             uvt=49_799,
             davibank_fee=15_900,
             davibank_insurance=2_500,
-            davibank_mv_rate=0.0,
-            davibank_ea_rate=0.0,
+            davibank_mv_rate=Decimal("0.0"),
         )
 
         cost = calculate_davibank_monthly_cost(10_000_000, const)
@@ -118,8 +115,7 @@ class TestDavibankCostModel:
             uvt=49_799,
             davibank_fee=20_000,
             davibank_insurance=3_000,
-            davibank_mv_rate=0.03,
-            davibank_ea_rate=0.42,
+            davibank_mv_rate=Decimal("0.03"),
         )
 
         # Balance 2,000,000

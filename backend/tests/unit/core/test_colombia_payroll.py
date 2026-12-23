@@ -3,6 +3,7 @@ Tests unitarios para colombia_payroll.py - reglas de nómina Colombia con consta
 """
 
 from datetime import UTC, datetime
+from decimal import Decimal
 
 import pytest
 
@@ -29,8 +30,8 @@ async def constants_2025(session) -> Constants:
         uvt=49_799,
         davibank_fee=15_000,
         davibank_insurance=5_000,
-        davibank_mv_rate=0.0193,
-        davibank_ea_rate=0.2569,
+        davibank_mv_rate=Decimal("0.0193"),
+        davibank_ea_rate=Decimal("0.2569"),
         valid_from=datetime(2025, 1, 1, tzinfo=UTC),
         valid_to=datetime(2025, 12, 31, 23, 59, 59, tzinfo=UTC),
         source_url="https://www.mincit.gov.co",
@@ -47,8 +48,7 @@ async def constants_2025(session) -> Constants:
         uvt=const.uvt,
         davibank_fee=const.davibank_fee,
         davibank_insurance=const.davibank_insurance,
-        davibank_mv_rate=float(const.davibank_mv_rate),
-        davibank_ea_rate=float(const.davibank_ea_rate),
+        davibank_mv_rate=Decimal(const.davibank_mv_rate),
     )
 
 

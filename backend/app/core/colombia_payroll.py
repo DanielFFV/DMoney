@@ -6,7 +6,7 @@ Todos los cálculos retornan enteros (COP).
 """
 
 from dataclasses import dataclass
-from decimal import Decimal, ROUND_HALF_EVEN
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,8 +24,7 @@ class Constants:
     # Tarifas Davibank (basadas en ≥3 extractos reales)
     davibank_fee: int  # Cuota de manejo mensual (COP)
     davibank_insurance: int  # Seguro de vida/protección mensual (COP)
-    davibank_mv_rate: float  # Tasa M.V. (Mensual Vencida) como decimal
-    davibank_ea_rate: float  # Tasa E.A. (Efectiva Anual) como decimal
+    davibank_mv_rate: Decimal  # Tasa M.V. (Mensual Vencida) como decimal
 
 
 async def get_constants(session: AsyncSession, year: int) -> Constants:
@@ -56,8 +55,7 @@ async def get_constants(session: AsyncSession, year: int) -> Constants:
         uvt=row.uvt,
         davibank_fee=row.davibank_fee,
         davibank_insurance=row.davibank_insurance,
-        davibank_mv_rate=float(row.davibank_mv_rate),
-        davibank_ea_rate=float(row.davibank_ea_rate),
+        davibank_mv_rate=Decimal(row.davibank_mv_rate),
     )
 
 
@@ -99,7 +97,7 @@ def calc_health(ibc: int, constants: Constants) -> int:
     Returns:
         Aporte salud en COP (entero, redondeado al más cercano)
     """
-    return int(round(ibc * 4 / 100))
+    return round(ibc * 4 / 100)
 
 
 def calc_pension(ibc: int, constants: Constants) -> int:
@@ -113,7 +111,7 @@ def calc_pension(ibc: int, constants: Constants) -> int:
     Returns:
         Aporte pensión en COP (entero, redondeado al más cercano)
     """
-    return int(round(ibc * 4 / 100))
+    return round(ibc * 4 / 100)
 
 
 def calc_solidarity(ibc: int, constants: Constants) -> int:
@@ -138,9 +136,9 @@ def calc_solidarity(ibc: int, constants: Constants) -> int:
     if ibc <= four_smlmv:
         return 0
     elif ibc <= sixteen_smlmv:
-        return int(round(ibc * 1 / 100))
+        return round(ibc * 1 / 100)
     else:
-        return int(round(ibc * 2 / 100))
+        return round(ibc * 2 / 100)
 
 
 def calc_retention(gross_monthly: int, constants: Constants) -> int:
