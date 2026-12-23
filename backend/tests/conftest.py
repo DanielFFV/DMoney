@@ -13,9 +13,10 @@ from sqlalchemy.pool import StaticPool
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.api.main import app
+from app.core.database import Base as DomainBase
 from app.core.security import hash_password
 from app.infrastructure.database.models import CategoryModel, UserModel
-from app.infrastructure.database.session import Base, get_session
+from app.infrastructure.database.session import Base as InfraBase, get_session
 
 
 # Engine en memoria para tests
@@ -31,11 +32,13 @@ def engine():
 @pytest.fixture(scope="function")
 async def session(engine):
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(InfraBase.metadata.create_all)
+        await conn.run_sync(DomainBase.metadata.create_all)
     async with AsyncSession(engine) as session:
         yield session
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
+        await conn.run_sync(DomainBase.metadata.drop_all)
+        await conn.run_sync(InfraBase.metadata.drop_all)
 
 
 @pytest.fixture
