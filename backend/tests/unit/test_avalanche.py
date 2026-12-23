@@ -99,7 +99,7 @@ class TestAvalancheStrategy:
             {"balance": 1_000_000, "ea": 0.30, "monthly": 50_000, "name": "d1"},
             {"balance": 500_000, "ea": 0.20, "monthly": 30_000, "name": "d2"},
         ]
-        result = _simulate(debts, extra_monthly=0, strategy="avalanche")  # minimums uses avalanche ordering but extra=0
+        result = _simulate(debts, extra_monthly=0, strategy="minimums")
         assert "months" in result
         assert "total_interest" in result
 
@@ -110,7 +110,7 @@ class TestAvalancheStrategy:
             {"balance": 500_000, "ea": 0.20, "monthly": 30_000, "name": "d2"},
         ]
         result = run_avalanche_analysis(debts, extra_monthly=100_000)
-        
+
         expected_keys = {
             "minimums", "snowball", "avalanche",
             "savings_vs_min", "months_saved", "savings_vs_snow",
@@ -136,13 +136,13 @@ class TestAvalancheStrategy:
             {"balance": 500_000, "ea": 0.20, "monthly": 30_000, "name": "d2"},
         ]
         result = run_avalanche_analysis(debts, extra_monthly=100_000)
-        
+
         savings_vs_min = result["minimums"]["total_interest"] - result["avalanche"]["total_interest"]
-        assert result["savings_vs_min"] == round(savings_vs_min, 0)
-        
+        assert result["savings_vs_min"] == savings_vs_min
+
         savings_vs_snow = result["snowball"]["total_interest"] - result["avalanche"]["total_interest"]
-        assert result["savings_vs_snow"] == round(savings_vs_snow, 0)
-        
+        assert result["savings_vs_snow"] == savings_vs_snow
+
         months_saved = result["minimums"]["months"] - result["avalanche"]["months"]
         assert result["months_saved"] == months_saved
 

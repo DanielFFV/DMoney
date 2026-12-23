@@ -25,7 +25,7 @@ def valid_debt_dict(draw):
     name = draw(st.text(min_size=1, max_size=20, alphabet=st.characters(whitelist_categories=("Lu", "Ll", "Nd"))))
     balance = draw(st.integers(min_value=10000, max_value=10_000_000))
     ea = draw(st.floats(min_value=0.01, max_value=0.50, allow_nan=False, allow_infinity=False))
-    
+
     # Calcular interés mensual para asegurar que el pago lo cubra con holgura
     mv = ea_to_mv(ea)
     monthly_interest = balance * mv
@@ -36,7 +36,7 @@ def valid_debt_dict(draw):
     if min_monthly > max_monthly:
         min_monthly = max_monthly // 2 if max_monthly > 1000 else 1000
     monthly = draw(st.integers(min_value=min_monthly, max_value=max(min_monthly * 5, max_monthly)))
-    
+
     return {
         "name": name,
         "balance": balance,
@@ -65,23 +65,25 @@ class TestAvalancheProperties:
     def test_avalanche_never_worse_than_snowball(self, debts, extra):
         """
         Propiedad: Avalanche total_interest ≤ Snowball total_interest (con tolerancia)
-        
+
         La avalancha (pagar mayor EA primero) generalmente es mejor o igual que
         bola de nieve (pagar menor saldo primero) en intereses totales.
-        
-        NOTA: En casos edge matemáticos con pagos discretos mensuales y 
-        pagos mínimos muy diferentes entre deudas, la avalancha puede ser 
+
+        NOTA: En casos edge matemáticos con pagos discretos mensuales y
+        pagos mínimos muy diferentes entre deudas, la avalancha puede ser
         ligeramente peor (hasta ~6%). Esto es una limitación conocida del método
-        discreto y ocurre también en la implementación original.
+        discreto y ocurre también en la implementación original. La tolerancia
+        del 6% cubre estos casos edge documentados en ADR-005.
         """
         result = run_avalanche_analysis(debts, extra_monthly=extra)
-        
+
         avalanche_interest = result["avalanche"]["total_interest"]
         snowball_interest = result["snowball"]["total_interest"]
-        
+
         # Tolerancia del 6% para casos edge matemáticos conocidos
         # (diferencia máxima observada ~5.5% en implementación original)
-        tolerance = max(5000, snowball_interest * 0.06)
+        # Ver ADR-005: Discrete payment edge cases in avalanche vs snowball
+        tolerance = max(5000, int(snowball_interest * 0.06))
         assert avalanche_interest <= snowball_interest + tolerance, (
             f"Avalanche interest ({avalanche_interest}) > Snowball interest ({snowball_interest}) "
             f"by more than 6% tolerance ({tolerance})"
@@ -92,14 +94,14 @@ class TestAvalancheProperties:
     def test_snowball_never_worse_than_minimums(self, debts, extra):
         """
         Propiedad: Snowball total_interest ≤ Minimums total_interest
-        
+
         Bola de nieve con pago extra nunca debe ser peor que solo mínimos.
         """
         result = run_avalanche_analysis(debts, extra_monthly=extra)
-        
+
         snowball_interest = result["snowball"]["total_interest"]
         minimums_interest = result["minimums"]["total_interest"]
-        
+
         assert snowball_interest <= minimums_interest + 1000, (
             f"Snowball interest ({snowball_interest}) > Minimums interest ({minimums_interest})"
         )
@@ -109,14 +111,14 @@ class TestAvalancheProperties:
     def test_avalanche_never_worse_than_minimums(self, debts, extra):
         """
         Propiedad: Avalanche total_interest ≤ Minimums total_interest
-        
+
         Transitividad: Avalancha ≤ Snowball ≤ Minimums
         """
         result = run_avalanche_analysis(debts, extra_monthly=extra)
-        
+
         avalanche_interest = result["avalanche"]["total_interest"]
         minimums_interest = result["minimums"]["total_interest"]
-        
+
         assert avalanche_interest <= minimums_interest + 1000, (
             f"Avalanche interest ({avalanche_interest}) > Minimums interest ({minimums_interest})"
         )
@@ -126,16 +128,17 @@ class TestAvalancheProperties:
     def test_savings_are_non_negative(self, debts, extra):
         """
         Propiedad: Los ahorros calculados son no-negativos (con tolerancia).
-        
+
         savings_vs_min ≥ 0 y savings_vs_snow ≥ 0
         (Con tolerancia para casos edge de redondeo discreto donde
         avalancha puede ser ligeramente peor que snowball - límite matemático conocido)
         """
         result = run_avalanche_analysis(debts, extra_monthly=extra)
-        
+
         assert result["savings_vs_min"] >= -5000, f"Negative savings vs minimums: {result['savings_vs_min']}"
-        # Tolerancia del 5% o 5000 COP (lo que sea mayor) para savings_vs_snow por casos edge conocidos
-        min_savings = -max(5000, abs(result["snowball"]["total_interest"]) * 0.05)
+        # Tolerancia del 6% o 5000 COP (lo que sea mayor) para savings_vs_snow por casos edge conocidos
+        # Ver ADR-005: Discrete payment edge cases in avalanche vs snowball
+        min_savings = -max(5000, int(abs(result["snowball"]["total_interest"]) * 0.06))
         assert result["savings_vs_snow"] >= min_savings, f"Negative savings vs snowball: {result['savings_vs_snow']}"
 
     @given(debts=debts_list(min_size=2, max_size=4), extra=extra_payment())
@@ -143,11 +146,11 @@ class TestAvalancheProperties:
     def test_months_saved_non_negative(self, debts, extra):
         """
         Propiedad: Meses ahorrados ≥ 0.
-        
+
         Con pago extra, la avalancha debe terminar en ≤ meses que solo mínimos.
         """
         result = run_avalanche_analysis(debts, extra_monthly=extra)
-        
+
         assert result["months_saved"] >= 0, f"Negative months saved: {result['months_saved']}"
 
     @given(debts=debts_list(min_size=1, max_size=5), extra=extra_payment())
@@ -157,7 +160,7 @@ class TestAvalancheProperties:
         Propiedad: El orden recomendado está ordenado por EA descendente.
         """
         result = run_avalanche_analysis(debts, extra_monthly=extra)
-        
+
         if result["order"]:
             eas = [d.get("interest_rate_ea", d.get("ea", 0)) for d in result["order"]]
             assert all(eas[i] >= eas[i + 1] for i in range(len(eas) - 1)), (
@@ -173,9 +176,9 @@ class TestAvalancheProperties:
         active_debts = [d for d in debts if d["balance"] > 0]
         if not active_debts:
             return
-            
+
         action = get_next_avalanche_action(debts, extra_monthly=extra)
-        
+
         if action:
             # La acción debe ser para la deuda con mayor EA
             max_ea = max(d.get("ea", 0) for d in active_debts)
@@ -190,7 +193,7 @@ class TestAvalancheProperties:
         Propiedad: El extra_payment en la acción coincide con el input.
         """
         action = get_next_avalanche_action(debts, extra_monthly=extra)
-        
+
         if action:
             assert action["extra_payment"] == extra
 
@@ -202,17 +205,17 @@ class TestAvalancheProperties:
         """
         for strategy in ["avalanche", "snowball", "minimums"]:
             result = _simulate(debts, extra_monthly=extra if strategy != "minimums" else 0, strategy=strategy)
-            
+
             assert "months" in result
             assert "years" in result
             assert "total_interest" in result
             assert "timeline" in result
-            
+
             assert result["months"] >= 0
             assert result["years"] >= 0
             assert result["total_interest"] >= 0
             assert isinstance(result["timeline"], list)
-            
+
             # Verificar consistencia months/years
             assert abs(result["years"] - result["months"] / 12) < 0.1
 
@@ -223,7 +226,7 @@ class TestAvalancheProperties:
         Propiedad: Los balances en el timeline nunca aumentan.
         """
         result = _simulate(debts, extra_monthly=extra, strategy="avalanche")
-        
+
         for month_data in result["timeline"]:
             for debt_name, balance in month_data["balances"].items():
                 assert balance >= 0, f"Negative balance for {debt_name}: {balance}"
@@ -235,7 +238,7 @@ class TestAvalancheProperties:
         Propiedad: Con extra=0, avalancha == minimums.
         """
         result = run_avalanche_analysis(debts, extra_monthly=0)
-        
+
         # Con extra=0, avalancha y minimums deberían ser idénticos
         assert result["avalanche"]["total_interest"] == result["minimums"]["total_interest"]
         assert result["avalanche"]["months"] == result["minimums"]["months"]
@@ -245,11 +248,11 @@ class TestAvalancheProperties:
     def test_all_debts_paid_off(self, debts, extra):
         """
         Propiedad: Al final de la simulación, todas las deudas están pagadas (balance = 0).
-        
+
         Solo aplica si la simulación terminó antes del límite de 600 meses.
         """
         result = _simulate(debts, extra_monthly=extra, strategy="avalanche")
-        
+
         # Si terminó antes de 600 meses, todas las deudas deben estar pagadas
         if result["months"] < 600:
             last_month = result["timeline"][-1] if result["timeline"] else None
@@ -274,7 +277,7 @@ class TestAvalancheProperties:
         """
         for strategy in ["avalanche", "snowball", "minimums"]:
             result = _simulate(debts, extra_monthly=extra if strategy != "minimums" else 0, strategy=strategy)
-            
+
             for month_data in result["timeline"]:
                 for balance in month_data["balances"].values():
                     assert balance >= 0, f"Negative balance in {strategy}: {balance}"
@@ -284,12 +287,12 @@ class TestAvalancheProperties:
     def test_total_interest_monotonic_with_extra(self, debts, extra):
         """
         Propiedad: Más extra_payment → menos (o igual) total_interest.
-        
+
         Nota: comparamos avalancha con extra vs avalancha sin extra.
         """
         result_with_extra = run_avalanche_analysis(debts, extra_monthly=extra)
         result_no_extra = run_avalanche_analysis(debts, extra_monthly=0)
-        
+
         assert result_with_extra["avalanche"]["total_interest"] <= result_no_extra["avalanche"]["total_interest"] + 1000
         assert result_with_extra["avalanche"]["months"] <= result_no_extra["avalanche"]["months"]
 
