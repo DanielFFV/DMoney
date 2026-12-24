@@ -54,9 +54,14 @@ class InvestmentService:
             notes=notes,
         )
 
-    async def get_investment(self, investment_id: int) -> Investment | None:
-        """Get investment by ID."""
-        return await self._repo.get_by_id(investment_id)
+    async def get_investment(
+        self, investment_id: int, user_id: int
+    ) -> Investment | None:
+        """Get investment by ID, only if it belongs to the given user."""
+        domain = await self._repo.get_by_id(investment_id)
+        if domain is None or domain.user_id != user_id:
+            return None
+        return domain
 
     async def get_monthly_investments(
         self, user_id: int, year: int, month: int
@@ -69,15 +74,21 @@ class InvestmentService:
         return await self._repo.get_active(user_id)
 
     async def update_investment(
-        self, investment_id: int, **kwargs: dict[str, Any]
+        self, investment_id: int, user_id: int, **kwargs: dict[str, Any]
     ) -> Investment | None:
-        """Update an investment record."""
+        """Update an investment record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(investment_id)
+        if existing is None or existing.user_id != user_id:
+            return None
         return await self._repo.update(investment_id, **kwargs)
 
     async def delete_investment(
-        self, investment_id: int, **kwargs: dict[str, Any]
+        self, investment_id: int, user_id: int, **kwargs: dict[str, Any]
     ) -> bool:
-        """Delete an investment record."""
+        """Delete an investment record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(investment_id)
+        if existing is None or existing.user_id != user_id:
+            return False
         return await self._repo.delete(investment_id)
 
     async def get_total_investment_value(self, user_id: int) -> int:

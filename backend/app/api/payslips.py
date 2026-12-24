@@ -209,7 +209,7 @@ async def get_payslip(
 ) -> PayslipRead:
     """Obtiene una nómina por su ID."""
     service = PayslipService(repo)
-    domain = await service.get_payslip(payslip_id)
+    domain = await service.get_payslip(payslip_id, current_user.id)
     if domain is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Nómina no encontrada"
@@ -226,14 +226,14 @@ async def update_payslip(
 ) -> PayslipRead:
     """Actualiza una nómina parcialmente."""
     service = PayslipService(repo)
-    existing = await service.get_payslip(payslip_id)
+    existing = await service.get_payslip(payslip_id, current_user.id)
     if existing is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Nómina no encontrada"
         )
     try:
         domain = await service.update_payslip(
-            payslip_id, **data.model_dump(exclude_unset=True)
+            payslip_id, current_user.id, **data.model_dump(exclude_unset=True)
         )
     except ValueError as exc:
         raise HTTPException(
@@ -254,7 +254,7 @@ async def delete_payslip(
 ) -> None:
     """Elimina una nómina."""
     service = PayslipService(repo)
-    deleted = await service.delete_payslip(payslip_id)
+    deleted = await service.delete_payslip(payslip_id, current_user.id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Nómina no encontrada"

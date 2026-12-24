@@ -143,7 +143,7 @@ async def get_investment(
 ) -> InvestmentRead:
     """Obtiene una inversión por su ID."""
     service = InvestmentService(repo)
-    domain = await service.get_investment(investment_id)
+    domain = await service.get_investment(investment_id, current_user.id)
     if domain is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -161,7 +161,7 @@ async def update_investment(
 ) -> InvestmentRead:
     """Actualiza una inversión parcialmente."""
     service = InvestmentService(repo)
-    existing = await service.get_investment(investment_id)
+    existing = await service.get_investment(investment_id, current_user.id)
     if existing is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -169,7 +169,7 @@ async def update_investment(
         )
     try:
         domain = await service.update_investment(
-            investment_id, **data.model_dump(exclude_unset=True)
+            investment_id, current_user.id, **data.model_dump(exclude_unset=True)
         )
     except ValueError as exc:
         raise HTTPException(
@@ -191,7 +191,7 @@ async def delete_investment(
 ) -> None:
     """Elimina una inversión."""
     service = InvestmentService(repo)
-    deleted = await service.delete_investment(investment_id)
+    deleted = await service.delete_investment(investment_id, current_user.id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

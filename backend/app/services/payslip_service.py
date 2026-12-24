@@ -103,9 +103,12 @@ class PayslipService:
             notes=notes,
         )
 
-    async def get_payslip(self, payslip_id: int) -> Payslip | None:
-        """Get payslip by ID."""
-        return await self._repo.get_by_id(payslip_id)
+    async def get_payslip(self, payslip_id: int, user_id: int) -> Payslip | None:
+        """Get payslip by ID, only if it belongs to the given user."""
+        domain = await self._repo.get_by_id(payslip_id)
+        if domain is None or domain.user_id != user_id:
+            return None
+        return domain
 
     async def get_monthly_payslips(
         self, user_id: int, year: int, month: int
@@ -126,13 +129,21 @@ class PayslipService:
         )
 
     async def update_payslip(
-        self, payslip_id: int, **kwargs: dict[str, Any]
+        self, payslip_id: int, user_id: int, **kwargs: dict[str, Any]
     ) -> Payslip | None:
-        """Update a payslip record."""
+        """Update a payslip record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(payslip_id)
+        if existing is None or existing.user_id != user_id:
+            return None
         return await self._repo.update(payslip_id, **kwargs)
 
-    async def delete_payslip(self, payslip_id: int, **kwargs: dict[str, Any]) -> bool:
-        """Delete a payslip record."""
+    async def delete_payslip(
+        self, payslip_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
+        """Delete a payslip record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(payslip_id)
+        if existing is None or existing.user_id != user_id:
+            return False
         return await self._repo.delete(payslip_id)
 
     async def get_total_net(

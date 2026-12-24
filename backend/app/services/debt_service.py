@@ -82,9 +82,12 @@ class DebtService:
             notes=notes,
         )
 
-    async def get_debt(self, debt_id: int) -> Debt | None:
-        """Get debt by ID."""
-        return await self._repo.get_by_id(debt_id)
+    async def get_debt(self, debt_id: int, user_id: int) -> Debt | None:
+        """Get debt by ID, only if it belongs to the given user."""
+        domain = await self._repo.get_by_id(debt_id)
+        if domain is None or domain.user_id != user_id:
+            return None
+        return domain
 
     async def get_monthly_debts(
         self, user_id: int, year: int, month: int
@@ -96,12 +99,22 @@ class DebtService:
         """Get all active debts for a user."""
         return await self._repo.get_active(user_id)
 
-    async def update_debt(self, debt_id: int, **kwargs: dict[str, Any]) -> Debt | None:
-        """Update a debt record."""
+    async def update_debt(
+        self, debt_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> Debt | None:
+        """Update a debt record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(debt_id)
+        if existing is None or existing.user_id != user_id:
+            return None
         return await self._repo.update(debt_id, **kwargs)
 
-    async def delete_debt(self, debt_id: int, **kwargs: dict[str, Any]) -> bool:
-        """Delete a debt record."""
+    async def delete_debt(
+        self, debt_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
+        """Delete a debt record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(debt_id)
+        if existing is None or existing.user_id != user_id:
+            return False
         return await self._repo.delete(debt_id)
 
     async def get_total_debt(self, user_id: int) -> int:

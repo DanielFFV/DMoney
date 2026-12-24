@@ -116,7 +116,7 @@ async def get_budget(
 ) -> BudgetRead:
     """Obtiene un presupuesto por su ID."""
     service = BudgetService(repo)
-    domain = await service.get_budget(budget_id)
+    domain = await service.get_budget(budget_id, current_user.id)
     if domain is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -134,7 +134,7 @@ async def update_budget(
 ) -> BudgetRead:
     """Actualiza un presupuesto parcialmente."""
     service = BudgetService(repo)
-    existing = await service.get_budget(budget_id)
+    existing = await service.get_budget(budget_id, current_user.id)
     if existing is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -142,7 +142,7 @@ async def update_budget(
         )
     try:
         domain = await service.update_budget(
-            budget_id, **data.model_dump(exclude_unset=True)
+            budget_id, current_user.id, **data.model_dump(exclude_unset=True)
         )
     except ValueError as exc:
         raise HTTPException(
@@ -164,7 +164,7 @@ async def delete_budget(
 ) -> None:
     """Elimina un presupuesto."""
     service = BudgetService(repo)
-    deleted = await service.delete_budget(budget_id)
+    deleted = await service.delete_budget(budget_id, current_user.id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

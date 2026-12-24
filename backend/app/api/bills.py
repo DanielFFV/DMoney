@@ -173,7 +173,7 @@ async def get_bill(
 ) -> BillRead:
     """Obtiene una factura por su ID."""
     service = BillService(repo)
-    domain = await service.get_bill(bill_id)
+    domain = await service.get_bill(bill_id, current_user.id)
     if domain is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Factura no encontrada"
@@ -190,14 +190,14 @@ async def update_bill(
 ) -> BillRead:
     """Actualiza una factura parcialmente."""
     service = BillService(repo)
-    existing = await service.get_bill(bill_id)
+    existing = await service.get_bill(bill_id, current_user.id)
     if existing is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Factura no encontrada"
         )
     try:
         domain = await service.update_bill(
-            bill_id, **data.model_dump(exclude_unset=True)
+            bill_id, current_user.id, **data.model_dump(exclude_unset=True)
         )
     except ValueError as exc:
         raise HTTPException(
@@ -218,7 +218,7 @@ async def delete_bill(
 ) -> None:
     """Elimina una factura."""
     service = BillService(repo)
-    deleted = await service.delete_bill(bill_id)
+    deleted = await service.delete_bill(bill_id, current_user.id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Factura no encontrada"

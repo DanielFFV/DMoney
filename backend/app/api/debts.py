@@ -178,7 +178,7 @@ async def get_debt(
 ) -> DebtRead:
     """Obtiene una deuda por su ID."""
     service = DebtService(repo)
-    domain = await service.get_debt(debt_id)
+    domain = await service.get_debt(debt_id, current_user.id)
     if domain is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Deuda no encontrada"
@@ -195,14 +195,14 @@ async def update_debt(
 ) -> DebtRead:
     """Actualiza una deuda parcialmente."""
     service = DebtService(repo)
-    existing = await service.get_debt(debt_id)
+    existing = await service.get_debt(debt_id, current_user.id)
     if existing is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Deuda no encontrada"
         )
     try:
         domain = await service.update_debt(
-            debt_id, **data.model_dump(exclude_unset=True)
+            debt_id, current_user.id, **data.model_dump(exclude_unset=True)
         )
     except ValueError as exc:
         raise HTTPException(
@@ -223,7 +223,7 @@ async def delete_debt(
 ) -> None:
     """Elimina una deuda."""
     service = DebtService(repo)
-    deleted = await service.delete_debt(debt_id)
+    deleted = await service.delete_debt(debt_id, current_user.id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Deuda no encontrada"

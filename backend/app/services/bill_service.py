@@ -63,9 +63,12 @@ class BillService:
             notes=notes,
         )
 
-    async def get_bill(self, bill_id: int) -> Bill | None:
-        """Get bill by ID."""
-        return await self._repo.get_by_id(bill_id)
+    async def get_bill(self, bill_id: int, user_id: int) -> Bill | None:
+        """Get bill by ID, only if it belongs to the given user."""
+        domain = await self._repo.get_by_id(bill_id)
+        if domain is None or domain.user_id != user_id:
+            return None
+        return domain
 
     async def get_monthly_bills(
         self, user_id: int, year: int, month: int
@@ -83,12 +86,22 @@ class BillService:
         """Get all active bills for a user."""
         return await self._repo.get_active(user_id)
 
-    async def update_bill(self, bill_id: int, **kwargs: dict[str, Any]) -> Bill | None:
-        """Update a bill record."""
+    async def update_bill(
+        self, bill_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> Bill | None:
+        """Update a bill record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(bill_id)
+        if existing is None or existing.user_id != user_id:
+            return None
         return await self._repo.update(bill_id, **kwargs)
 
-    async def delete_bill(self, bill_id: int, **kwargs: dict[str, Any]) -> bool:
-        """Delete a bill record."""
+    async def delete_bill(
+        self, bill_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
+        """Delete a bill record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(bill_id)
+        if existing is None or existing.user_id != user_id:
+            return False
         return await self._repo.delete(bill_id)
 
     async def get_total_due(

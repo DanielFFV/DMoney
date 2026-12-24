@@ -45,9 +45,12 @@ class BudgetService:
             notes=notes,
         )
 
-    async def get_budget(self, budget_id: int) -> Budget | None:
-        """Get budget by ID."""
-        return await self._repo.get_by_id(budget_id)
+    async def get_budget(self, budget_id: int, user_id: int) -> Budget | None:
+        """Get budget by ID, only if it belongs to the given user."""
+        domain = await self._repo.get_by_id(budget_id)
+        if domain is None or domain.user_id != user_id:
+            return None
+        return domain
 
     async def get_monthly_budgets(
         self, user_id: int, year: int, month: int
@@ -68,13 +71,21 @@ class BudgetService:
         )
 
     async def update_budget(
-        self, budget_id: int, **kwargs: dict[str, Any]
+        self, budget_id: int, user_id: int, **kwargs: dict[str, Any]
     ) -> Budget | None:
-        """Update a budget record."""
+        """Update a budget record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(budget_id)
+        if existing is None or existing.user_id != user_id:
+            return None
         return await self._repo.update(budget_id, **kwargs)
 
-    async def delete_budget(self, budget_id: int, **kwargs: dict[str, Any]) -> bool:
-        """Delete a budget record."""
+    async def delete_budget(
+        self, budget_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
+        """Delete a budget record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(budget_id)
+        if existing is None or existing.user_id != user_id:
+            return False
         return await self._repo.delete(budget_id)
 
     async def get_total_allocated(

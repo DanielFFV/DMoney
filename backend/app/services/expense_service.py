@@ -62,9 +62,12 @@ class ExpenseService:
             notes=notes,
         )
 
-    async def get_expense(self, expense_id: int) -> Expense | None:
-        """Get expense by ID."""
-        return await self._repo.get_by_id(expense_id)
+    async def get_expense(self, expense_id: int, user_id: int) -> Expense | None:
+        """Get expense by ID, only if it belongs to the given user."""
+        domain = await self._repo.get_by_id(expense_id)
+        if domain is None or domain.user_id != user_id:
+            return None
+        return domain
 
     async def get_monthly_expenses(
         self, user_id: int, year: int, month: int
@@ -73,13 +76,21 @@ class ExpenseService:
         return await self._repo.get_monthly(user_id, year, month)
 
     async def update_expense(
-        self, expense_id: int, **kwargs: dict[str, Any]
+        self, expense_id: int, user_id: int, **kwargs: dict[str, Any]
     ) -> Expense | None:
-        """Update an expense record."""
+        """Update an expense record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(expense_id)
+        if existing is None or existing.user_id != user_id:
+            return None
         return await self._repo.update(expense_id, **kwargs)
 
-    async def delete_expense(self, expense_id: int, **kwargs: dict[str, Any]) -> bool:
-        """Delete an expense record."""
+    async def delete_expense(
+        self, expense_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
+        """Delete an expense record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(expense_id)
+        if existing is None or existing.user_id != user_id:
+            return False
         return await self._repo.delete(expense_id)
 
     async def get_total_expense(

@@ -135,7 +135,7 @@ async def get_income(
 ) -> IncomeRead:
     """Obtiene un ingreso por su ID."""
     service = IncomeService(repo)
-    domain = await service.get_income(income_id)
+    domain = await service.get_income(income_id, current_user.id)
     if domain is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Ingreso no encontrado"
@@ -152,14 +152,14 @@ async def update_income(
 ) -> IncomeRead:
     """Actualiza un ingreso parcialmente."""
     service = IncomeService(repo)
-    existing = await service.get_income(income_id)
+    existing = await service.get_income(income_id, current_user.id)
     if existing is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Ingreso no encontrado"
         )
     try:
         domain = await service.update_income(
-            income_id, **data.model_dump(exclude_unset=True)
+            income_id, current_user.id, **data.model_dump(exclude_unset=True)
         )
     except ValueError as exc:
         raise HTTPException(
@@ -180,7 +180,7 @@ async def delete_income(
 ) -> None:
     """Elimina un ingreso."""
     service = IncomeService(repo)
-    deleted = await service.delete_income(income_id)
+    deleted = await service.delete_income(income_id, current_user.id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Ingreso no encontrado"

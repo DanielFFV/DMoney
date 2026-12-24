@@ -58,9 +58,12 @@ class IncomeService:
             notes=notes,
         )
 
-    async def get_income(self, income_id: int) -> Income | None:
-        """Get income by ID."""
-        return await self._repo.get_by_id(income_id)
+    async def get_income(self, income_id: int, user_id: int) -> Income | None:
+        """Get income by ID, only if it belongs to the given user."""
+        domain = await self._repo.get_by_id(income_id)
+        if domain is None or domain.user_id != user_id:
+            return None
+        return domain
 
     async def get_monthly_incomes(
         self, user_id: int, year: int, month: int
@@ -69,13 +72,21 @@ class IncomeService:
         return await self._repo.get_monthly(user_id, year, month)
 
     async def update_income(
-        self, income_id: int, **kwargs: dict[str, Any]
+        self, income_id: int, user_id: int, **kwargs: dict[str, Any]
     ) -> Income | None:
-        """Update an income record."""
+        """Update an income record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(income_id)
+        if existing is None or existing.user_id != user_id:
+            return None
         return await self._repo.update(income_id, **kwargs)
 
-    async def delete_income(self, income_id: int, **kwargs: dict[str, Any]) -> bool:
-        """Delete an income record."""
+    async def delete_income(
+        self, income_id: int, user_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
+        """Delete an income record, only if it belongs to the given user."""
+        existing = await self._repo.get_by_id(income_id)
+        if existing is None or existing.user_id != user_id:
+            return False
         return await self._repo.delete(income_id)
 
     async def get_total_income(

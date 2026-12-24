@@ -147,7 +147,7 @@ async def get_expense(
 ) -> ExpenseRead:
     """Obtiene un gasto por su ID."""
     service = ExpenseService(repo)
-    domain = await service.get_expense(expense_id)
+    domain = await service.get_expense(expense_id, current_user.id)
     if domain is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Gasto no encontrado"
@@ -164,14 +164,14 @@ async def update_expense(
 ) -> ExpenseRead:
     """Actualiza un gasto parcialmente."""
     service = ExpenseService(repo)
-    existing = await service.get_expense(expense_id)
+    existing = await service.get_expense(expense_id, current_user.id)
     if existing is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Gasto no encontrado"
         )
     try:
         domain = await service.update_expense(
-            expense_id, **data.model_dump(exclude_unset=True)
+            expense_id, current_user.id, **data.model_dump(exclude_unset=True)
         )
     except ValueError as exc:
         raise HTTPException(
@@ -192,7 +192,7 @@ async def delete_expense(
 ) -> None:
     """Elimina un gasto."""
     service = ExpenseService(repo)
-    deleted = await service.delete_expense(expense_id)
+    deleted = await service.delete_expense(expense_id, current_user.id)
     if not deleted:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Gasto no encontrado"

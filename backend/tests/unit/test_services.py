@@ -117,7 +117,7 @@ class TestIncomeService:
             date=date(2025, 1, 15),
             source="Empresa",
         )
-        fetched = await service.get_income(income.id)
+        fetched = await service.get_income(income.id, user_id=1)
         assert fetched is not None
         assert fetched.amount == 5_000_000
 
@@ -125,7 +125,7 @@ class TestIncomeService:
     async def test_get_income_not_found(self, session: AsyncSession):
         repo: IncomeRepository = SQLIncomeRepo(session)
         service = IncomeService(repo)
-        fetched = await service.get_income(99999)
+        fetched = await service.get_income(99999, user_id=1)
         assert fetched is None
 
     @pytest.mark.asyncio
@@ -158,7 +158,9 @@ class TestIncomeService:
             user_id=1, category="Salario", amount=5_000_000, description="",
             date=date(2025, 1, 15), source="Empresa",
         )
-        updated = await service.update_income(income.id, amount=5_500_000, description="Aumento")
+        updated = await service.update_income(
+            income.id, user_id=1, amount=5_500_000, description="Aumento"
+        )
         assert updated is not None
         assert updated.amount == 5_500_000
         assert updated.description == "Aumento"
@@ -171,9 +173,9 @@ class TestIncomeService:
             user_id=1, category="Salario", amount=5_000_000, description="",
             date=date(2025, 1, 15), source="Empresa",
         )
-        result = await service.delete_income(income.id)
+        result = await service.delete_income(income.id, user_id=1)
         assert result is True
-        fetched = await service.get_income(income.id)
+        fetched = await service.get_income(income.id, user_id=1)
         assert fetched is None
 
     @pytest.mark.asyncio
@@ -247,7 +249,7 @@ class TestExpenseService:
             user_id=1, category="Alimentación", amount=50_000, description="",
             date=date(2025, 1, 15), merchant="Éxito",
         )
-        fetched = await service.get_expense(expense.id)
+        fetched = await service.get_expense(expense.id, user_id=1)
         assert fetched is not None
         assert fetched.amount == 50_000
 
