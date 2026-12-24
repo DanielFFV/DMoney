@@ -13,6 +13,15 @@ from app.core.security import decode_token
 from app.infrastructure.database.models import UserModel
 from app.infrastructure.database.session import get_session
 from app.infrastructure.repositories.sql_transaction_repo import SqlTransactionRepository
+from app.repositories.sql_bill_repo import SQLBillRepo
+from app.repositories.sql_budget_repo import SQLBudgetRepo
+from app.repositories.sql_cash_flow_repo import SQLCashFlowRepo
+from app.repositories.sql_debt_repo import SQLDebtRepo
+from app.repositories.sql_expense_repo import SQLExpenseRepo
+from app.repositories.sql_income_repo import SQLIncomeRepo
+from app.repositories.sql_investment_repo import SQLInvestmentRepo
+from app.repositories.sql_month_close_repo import SQLMonthCloseRepo
+from app.repositories.sql_payslip_repo import SQLPayslipRepo
 
 # OAuth2 scheme
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -69,3 +78,69 @@ async def get_transaction_repo(
 
 
 TransactionRepoDep = Annotated[SqlTransactionRepository, Depends(get_transaction_repo)]
+
+
+# Repository dependencies (domain aggregates)
+async def get_income_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLIncomeRepo:
+    return SQLIncomeRepo(session)
+
+
+async def get_expense_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLExpenseRepo:
+    return SQLExpenseRepo(session)
+
+
+async def get_debt_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLDebtRepo:
+    return SQLDebtRepo(session)
+
+
+async def get_investment_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLInvestmentRepo:
+    return SQLInvestmentRepo(session)
+
+
+async def get_budget_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLBudgetRepo:
+    return SQLBudgetRepo(session)
+
+
+async def get_payslip_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLPayslipRepo:
+    return SQLPayslipRepo(session)
+
+
+async def get_bill_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLBillRepo:
+    return SQLBillRepo(session)
+
+
+async def get_cash_flow_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLCashFlowRepo:
+    return SQLCashFlowRepo(session)
+
+
+async def get_month_close_repo(
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> SQLMonthCloseRepo:
+    return SQLMonthCloseRepo(session)
+
+
+IncomeRepoDep = Annotated[SQLIncomeRepo, Depends(get_income_repo)]
+ExpenseRepoDep = Annotated[SQLExpenseRepo, Depends(get_expense_repo)]
+DebtRepoDep = Annotated[SQLDebtRepo, Depends(get_debt_repo)]
+InvestmentRepoDep = Annotated[SQLInvestmentRepo, Depends(get_investment_repo)]
+BudgetRepoDep = Annotated[SQLBudgetRepo, Depends(get_budget_repo)]
+PayslipRepoDep = Annotated[SQLPayslipRepo, Depends(get_payslip_repo)]
+BillRepoDep = Annotated[SQLBillRepo, Depends(get_bill_repo)]
+CashFlowRepoDep = Annotated[SQLCashFlowRepo, Depends(get_cash_flow_repo)]
+MonthCloseRepoDep = Annotated[SQLMonthCloseRepo, Depends(get_month_close_repo)]
