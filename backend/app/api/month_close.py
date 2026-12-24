@@ -7,9 +7,9 @@ Router fino: solo validación, delega en MonthCloseService.
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Optional
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import CurrentUser, MonthCloseRepoDep
@@ -40,34 +40,34 @@ class MonthCloseCreate(BaseModel):
     net_worth: int = Field(default=0, ge=0)
     net_worth_change: int = Field(default=0)
     is_closed: bool = False
-    closed_at: Optional[datetime] = None
-    notes: Optional[str] = None
+    closed_at: datetime | None = None
+    notes: str | None = None
 
 
 class MonthCloseUpdate(BaseModel):
-    period_start: Optional[date] = None
-    period_end: Optional[date] = None
-    total_income: Optional[int] = Field(default=None, ge=0)
-    salary_income: Optional[int] = Field(default=None, ge=0)
-    freelance_income: Optional[int] = Field(default=None, ge=0)
-    investment_income: Optional[int] = Field(default=None, ge=0)
-    other_income: Optional[int] = Field(default=None, ge=0)
-    total_expenses: Optional[int] = Field(default=None, ge=0)
-    fixed_expenses: Optional[int] = Field(default=None, ge=0)
-    variable_expenses: Optional[int] = Field(default=None, ge=0)
-    debt_payments: Optional[int] = Field(default=None, ge=0)
-    investment_contributions: Optional[int] = Field(default=None, ge=0)
-    net_savings: Optional[int] = Field(default=None, ge=0)
-    savings_rate: Optional[Decimal] = Field(default=None, ge=0)
-    total_debt_balance: Optional[int] = Field(default=None, ge=0)
-    debt_paid_this_month: Optional[int] = Field(default=None, ge=0)
-    total_investment_value: Optional[int] = Field(default=None, ge=0)
-    investment_returns: Optional[int] = Field(default=None, ge=0)
-    net_worth: Optional[int] = Field(default=None, ge=0)
-    net_worth_change: Optional[int] = None
-    is_closed: Optional[bool] = None
-    closed_at: Optional[datetime] = None
-    notes: Optional[str] = None
+    period_start: date | None = None
+    period_end: date | None = None
+    total_income: int | None = Field(default=None, ge=0)
+    salary_income: int | None = Field(default=None, ge=0)
+    freelance_income: int | None = Field(default=None, ge=0)
+    investment_income: int | None = Field(default=None, ge=0)
+    other_income: int | None = Field(default=None, ge=0)
+    total_expenses: int | None = Field(default=None, ge=0)
+    fixed_expenses: int | None = Field(default=None, ge=0)
+    variable_expenses: int | None = Field(default=None, ge=0)
+    debt_payments: int | None = Field(default=None, ge=0)
+    investment_contributions: int | None = Field(default=None, ge=0)
+    net_savings: int | None = Field(default=None, ge=0)
+    savings_rate: Decimal | None = Field(default=None, ge=0)
+    total_debt_balance: int | None = Field(default=None, ge=0)
+    debt_paid_this_month: int | None = Field(default=None, ge=0)
+    total_investment_value: int | None = Field(default=None, ge=0)
+    investment_returns: int | None = Field(default=None, ge=0)
+    net_worth: int | None = Field(default=None, ge=0)
+    net_worth_change: int | None = None
+    is_closed: bool | None = None
+    closed_at: datetime | None = None
+    notes: str | None = None
 
 
 class MonthCloseRead(BaseModel):
@@ -96,8 +96,8 @@ class MonthCloseRead(BaseModel):
     net_worth: int
     net_worth_change: int
     is_closed: bool
-    closed_at: Optional[datetime]
-    notes: Optional[str]
+    closed_at: datetime | None
+    notes: str | None
     created_at: datetime
     updated_at: datetime
 

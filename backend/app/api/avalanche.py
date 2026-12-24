@@ -5,7 +5,7 @@ Endpoints montados bajo /api/v1/avalanche.
 Router fino: solo validación, delega en AvalancheService.
 """
 
-from datetime import date, datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -43,8 +43,8 @@ def _to_debt_domain(data: AvalancheDebtInput, user_id: int) -> Debt:
     (name, current_balance, ea_rate, mv_rate, installment_amount); el resto
     se rellena con valores por defecto neutros.
     """
-    today = date.today()
-    now = datetime.now()
+    today = datetime.now(UTC).date()
+    now = datetime.now(UTC)
     return Debt(
         id=0,
         user_id=user_id,

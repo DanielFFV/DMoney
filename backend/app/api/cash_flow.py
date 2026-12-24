@@ -6,12 +6,12 @@ Router fino: solo validación, delega en CashFlowService.
 """
 
 from datetime import date, datetime
-from typing import Annotated, Optional
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.api.dependencies import CurrentUser, CashFlowRepoDep
+from app.api.dependencies import CashFlowRepoDep, CurrentUser
 from app.services.cash_flow_service import CashFlowService
 
 router = APIRouter()
@@ -26,25 +26,25 @@ class CashFlowCreate(BaseModel):
     running_balance: int = Field(description="Saldo corriente en COP")
     is_projected: bool = True
     is_confirmed: bool = False
-    confirmed_at: Optional[datetime] = None
-    source_type: Optional[str] = Field(default=None, max_length=100)
-    source_id: Optional[int] = Field(default=None, ge=1)
-    notes: Optional[str] = None
+    confirmed_at: datetime | None = None
+    source_type: str | None = Field(default=None, max_length=100)
+    source_id: int | None = Field(default=None, ge=1)
+    notes: str | None = None
 
 
 class CashFlowUpdate(BaseModel):
-    projection_date: Optional[date] = None
-    flow_type: Optional[str] = Field(default=None, min_length=1, max_length=50)
-    category: Optional[str] = Field(default=None, min_length=1, max_length=100)
-    description: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    amount: Optional[int] = None
-    running_balance: Optional[int] = None
-    is_projected: Optional[bool] = None
-    is_confirmed: Optional[bool] = None
-    confirmed_at: Optional[datetime] = None
-    source_type: Optional[str] = Field(default=None, max_length=100)
-    source_id: Optional[int] = Field(default=None, ge=1)
-    notes: Optional[str] = None
+    projection_date: date | None = None
+    flow_type: str | None = Field(default=None, min_length=1, max_length=50)
+    category: str | None = Field(default=None, min_length=1, max_length=100)
+    description: str | None = Field(default=None, min_length=1, max_length=200)
+    amount: int | None = None
+    running_balance: int | None = None
+    is_projected: bool | None = None
+    is_confirmed: bool | None = None
+    confirmed_at: datetime | None = None
+    source_type: str | None = Field(default=None, max_length=100)
+    source_id: int | None = Field(default=None, ge=1)
+    notes: str | None = None
 
 
 class CashFlowRead(BaseModel):
@@ -60,10 +60,10 @@ class CashFlowRead(BaseModel):
     running_balance: int
     is_projected: bool
     is_confirmed: bool
-    confirmed_at: Optional[datetime]
-    source_type: Optional[str]
-    source_id: Optional[int]
-    notes: Optional[str]
+    confirmed_at: datetime | None
+    source_type: str | None
+    source_id: int | None
+    notes: str | None
     created_at: datetime
     updated_at: datetime
 

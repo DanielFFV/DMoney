@@ -6,12 +6,12 @@ Router fino: solo validación, delega en BudgetService.
 """
 
 from datetime import date, datetime
-from typing import Annotated, Optional
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.api.dependencies import CurrentUser, BudgetRepoDep
+from app.api.dependencies import BudgetRepoDep, CurrentUser
 from app.services.budget_service import BudgetService
 
 router = APIRouter()
@@ -22,19 +22,19 @@ class BudgetCreate(BaseModel):
     period_end: date
     category: str = Field(min_length=1, max_length=100)
     allocated_amount: int = Field(gt=0, description="Monto asignado en COP")
-    subcategory: Optional[str] = Field(default=None, max_length=100)
+    subcategory: str | None = Field(default=None, max_length=100)
     alert_threshold_pct: int = Field(default=80, ge=0, le=100)
-    notes: Optional[str] = None
+    notes: str | None = None
 
 
 class BudgetUpdate(BaseModel):
-    period_start: Optional[date] = None
-    period_end: Optional[date] = None
-    category: Optional[str] = Field(default=None, min_length=1, max_length=100)
-    allocated_amount: Optional[int] = Field(default=None, gt=0)
-    subcategory: Optional[str] = Field(default=None, max_length=100)
-    alert_threshold_pct: Optional[int] = Field(default=None, ge=0, le=100)
-    notes: Optional[str] = None
+    period_start: date | None = None
+    period_end: date | None = None
+    category: str | None = Field(default=None, min_length=1, max_length=100)
+    allocated_amount: int | None = Field(default=None, gt=0)
+    subcategory: str | None = Field(default=None, max_length=100)
+    alert_threshold_pct: int | None = Field(default=None, ge=0, le=100)
+    notes: str | None = None
 
 
 class BudgetRead(BaseModel):
@@ -45,12 +45,12 @@ class BudgetRead(BaseModel):
     period_start: date
     period_end: date
     category: str
-    subcategory: Optional[str]
+    subcategory: str | None
     allocated_amount: int
     spent_amount: int
     alert_threshold_pct: int
     alert_triggered: bool
-    notes: Optional[str]
+    notes: str | None
     created_at: datetime
     updated_at: datetime
 

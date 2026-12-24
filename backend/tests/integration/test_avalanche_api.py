@@ -71,3 +71,22 @@ class TestAvalancheAPI:
             headers=auth_headers,
         )
         assert response.status_code == 422
+
+    @pytest.mark.asyncio
+    async def test_unauthenticated_request_returns_401(self, client: AsyncClient):
+        response = await client.post(
+            "/api/v1/avalanche/analyze",
+            json={
+                "debts": [
+                    {
+                        "name": "Tarjeta A",
+                        "current_balance": 3000000,
+                        "ea_rate": "0.28",
+                        "mv_rate": "0.021",
+                        "monthly_payment": 200000,
+                    }
+                ],
+                "extra_monthly": 500000,
+            },
+        )
+        assert response.status_code == 401

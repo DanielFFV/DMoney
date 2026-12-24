@@ -36,13 +36,6 @@ def create_app() -> FastAPI:
             content={"error": "domain_error", "message": str(exc)},
         )
 
-    @app.exception_handler(ValueError)
-    async def value_error_handler(request, exc: ValueError):
-        return JSONResponse(
-            status_code=400,
-            content={"error": "validation_error", "message": str(exc)},
-        )
-
     # Include routers
     from app.api.auth import router as auth_router
     from app.api.avalanche import router as avalanche_router

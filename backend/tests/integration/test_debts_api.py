@@ -158,3 +158,8 @@ class TestDebtsAPI:
             f"/api/v1/debts/{debt_id}", headers=auth_headers
         )
         assert response.status_code == 204
+
+    @pytest.mark.asyncio
+    async def test_unauthenticated_request_returns_401(self, client: AsyncClient):
+        response = await client.get("/api/v1/debts/99999")
+        assert response.status_code == 401

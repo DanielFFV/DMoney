@@ -6,9 +6,9 @@ Router fino: solo validación, delega en PayslipService.
 """
 
 from datetime import date, datetime
-from typing import Annotated, Optional
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import CurrentUser, PayslipRepoDep
@@ -22,7 +22,7 @@ class PayslipCreate(BaseModel):
     period_end: date
     payment_date: date
     employer_name: str = Field(min_length=1, max_length=200)
-    employer_nit: Optional[str] = Field(default=None, max_length=50)
+    employer_nit: str | None = Field(default=None, max_length=50)
     basic_salary: int = Field(ge=0, description="Salario básico en COP")
     transport_allowance: int = Field(ge=0, description="Auxilio transporte en COP")
     overtime_day: int = Field(default=0, ge=0)
@@ -45,41 +45,41 @@ class PayslipCreate(BaseModel):
     aux_transporte_value: int = Field(ge=0, description="Auxilio transporte vigente en COP")
     uvt_value: int = Field(ge=0, description="UVT vigente en COP")
     days_worked: int = Field(ge=0, le=31)
-    gmail_message_id: Optional[str] = Field(default=None, max_length=255)
-    content_hash: Optional[str] = Field(default=None, max_length=64)
+    gmail_message_id: str | None = Field(default=None, max_length=255)
+    content_hash: str | None = Field(default=None, max_length=64)
     parser_version: str = Field(default="v1", max_length=20)
     llm_used: bool = False
     validation_status: str = Field(default="pending", max_length=50)
-    notes: Optional[str] = None
+    notes: str | None = None
 
 
 class PayslipUpdate(BaseModel):
-    period_start: Optional[date] = None
-    period_end: Optional[date] = None
-    payment_date: Optional[date] = None
-    employer_name: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    employer_nit: Optional[str] = Field(default=None, max_length=50)
-    basic_salary: Optional[int] = Field(default=None, ge=0)
-    transport_allowance: Optional[int] = Field(default=None, ge=0)
-    overtime_day: Optional[int] = Field(default=None, ge=0)
-    overtime_night: Optional[int] = Field(default=None, ge=0)
-    overtime_holiday: Optional[int] = Field(default=None, ge=0)
-    bonus: Optional[int] = Field(default=None, ge=0)
-    commissions: Optional[int] = Field(default=None, ge=0)
-    other_earnings: Optional[int] = Field(default=None, ge=0)
-    total_earnings: Optional[int] = Field(default=None, ge=0)
-    health_contribution: Optional[int] = Field(default=None, ge=0)
-    pension_contribution: Optional[int] = Field(default=None, ge=0)
-    total_deductions: Optional[int] = Field(default=None, ge=0)
-    net_payment: Optional[int] = Field(default=None, ge=0)
-    smmlv_value: Optional[int] = Field(default=None, ge=0)
-    aux_transporte_value: Optional[int] = Field(default=None, ge=0)
-    uvt_value: Optional[int] = Field(default=None, ge=0)
-    days_worked: Optional[int] = Field(default=None, ge=0, le=31)
-    parser_version: Optional[str] = Field(default=None, max_length=20)
-    llm_used: Optional[bool] = None
-    validation_status: Optional[str] = Field(default=None, max_length=50)
-    notes: Optional[str] = None
+    period_start: date | None = None
+    period_end: date | None = None
+    payment_date: date | None = None
+    employer_name: str | None = Field(default=None, min_length=1, max_length=200)
+    employer_nit: str | None = Field(default=None, max_length=50)
+    basic_salary: int | None = Field(default=None, ge=0)
+    transport_allowance: int | None = Field(default=None, ge=0)
+    overtime_day: int | None = Field(default=None, ge=0)
+    overtime_night: int | None = Field(default=None, ge=0)
+    overtime_holiday: int | None = Field(default=None, ge=0)
+    bonus: int | None = Field(default=None, ge=0)
+    commissions: int | None = Field(default=None, ge=0)
+    other_earnings: int | None = Field(default=None, ge=0)
+    total_earnings: int | None = Field(default=None, ge=0)
+    health_contribution: int | None = Field(default=None, ge=0)
+    pension_contribution: int | None = Field(default=None, ge=0)
+    total_deductions: int | None = Field(default=None, ge=0)
+    net_payment: int | None = Field(default=None, ge=0)
+    smmlv_value: int | None = Field(default=None, ge=0)
+    aux_transporte_value: int | None = Field(default=None, ge=0)
+    uvt_value: int | None = Field(default=None, ge=0)
+    days_worked: int | None = Field(default=None, ge=0, le=31)
+    parser_version: str | None = Field(default=None, max_length=20)
+    llm_used: bool | None = None
+    validation_status: str | None = Field(default=None, max_length=50)
+    notes: str | None = None
 
 
 class PayslipRead(BaseModel):
@@ -91,7 +91,7 @@ class PayslipRead(BaseModel):
     period_end: date
     payment_date: date
     employer_name: str
-    employer_nit: Optional[str]
+    employer_nit: str | None
     basic_salary: int
     transport_allowance: int
     overtime_day: int
@@ -114,12 +114,12 @@ class PayslipRead(BaseModel):
     aux_transporte_value: int
     uvt_value: int
     days_worked: int
-    gmail_message_id: Optional[str]
-    content_hash: Optional[str]
+    gmail_message_id: str | None
+    content_hash: str | None
     parser_version: str
     llm_used: bool
     validation_status: str
-    notes: Optional[str]
+    notes: str | None
     created_at: datetime
     updated_at: datetime
 

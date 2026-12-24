@@ -7,9 +7,9 @@ Router fino: solo validación, delega en DebtService.
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Optional
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import CurrentUser, DebtRepoDep
@@ -30,38 +30,38 @@ class DebtCreate(BaseModel):
     start_date: date
     due_date: date
     next_payment_date: date
-    monthly_fee: Optional[int] = Field(default=None, ge=0)
-    insurance_fee: Optional[int] = Field(default=None, ge=0)
-    end_date: Optional[date] = None
-    total_installments: Optional[int] = Field(default=None, ge=1)
-    installment_amount: Optional[int] = Field(default=None, ge=0)
-    minimum_payment: Optional[int] = Field(default=None, ge=0)
-    minimum_payment_pct: Optional[Decimal] = Field(default=None, ge=0, le=1)
+    monthly_fee: int | None = Field(default=None, ge=0)
+    insurance_fee: int | None = Field(default=None, ge=0)
+    end_date: date | None = None
+    total_installments: int | None = Field(default=None, ge=1)
+    installment_amount: int | None = Field(default=None, ge=0)
+    minimum_payment: int | None = Field(default=None, ge=0)
+    minimum_payment_pct: Decimal | None = Field(default=None, ge=0, le=1)
     avalanche_priority: int = Field(default=0, ge=0)
-    notes: Optional[str] = None
+    notes: str | None = None
 
 
 class DebtUpdate(BaseModel):
-    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    institution: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    debt_type: Optional[str] = Field(default=None, min_length=1, max_length=50)
-    original_amount: Optional[int] = Field(default=None, gt=0)
-    current_balance: Optional[int] = Field(default=None, gt=0)
-    ea_rate: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    mv_rate: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    daily_rate: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    start_date: Optional[date] = None
-    due_date: Optional[date] = None
-    next_payment_date: Optional[date] = None
-    monthly_fee: Optional[int] = Field(default=None, ge=0)
-    insurance_fee: Optional[int] = Field(default=None, ge=0)
-    end_date: Optional[date] = None
-    total_installments: Optional[int] = Field(default=None, ge=1)
-    installment_amount: Optional[int] = Field(default=None, ge=0)
-    minimum_payment: Optional[int] = Field(default=None, ge=0)
-    minimum_payment_pct: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    avalanche_priority: Optional[int] = Field(default=None, ge=0)
-    notes: Optional[str] = None
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    institution: str | None = Field(default=None, min_length=1, max_length=200)
+    debt_type: str | None = Field(default=None, min_length=1, max_length=50)
+    original_amount: int | None = Field(default=None, gt=0)
+    current_balance: int | None = Field(default=None, gt=0)
+    ea_rate: Decimal | None = Field(default=None, ge=0, le=1)
+    mv_rate: Decimal | None = Field(default=None, ge=0, le=1)
+    daily_rate: Decimal | None = Field(default=None, ge=0, le=1)
+    start_date: date | None = None
+    due_date: date | None = None
+    next_payment_date: date | None = None
+    monthly_fee: int | None = Field(default=None, ge=0)
+    insurance_fee: int | None = Field(default=None, ge=0)
+    end_date: date | None = None
+    total_installments: int | None = Field(default=None, ge=1)
+    installment_amount: int | None = Field(default=None, ge=0)
+    minimum_payment: int | None = Field(default=None, ge=0)
+    minimum_payment_pct: Decimal | None = Field(default=None, ge=0, le=1)
+    avalanche_priority: int | None = Field(default=None, ge=0)
+    notes: str | None = None
 
 
 class DebtRead(BaseModel):
@@ -77,22 +77,22 @@ class DebtRead(BaseModel):
     ea_rate: Decimal
     mv_rate: Decimal
     daily_rate: Decimal
-    monthly_fee: Optional[int]
-    insurance_fee: Optional[int]
+    monthly_fee: int | None
+    insurance_fee: int | None
     start_date: datetime
     due_date: date
     next_payment_date: date
-    end_date: Optional[date]
-    total_installments: Optional[int]
+    end_date: date | None
+    total_installments: int | None
     paid_installments: int
-    installment_amount: Optional[int]
-    minimum_payment: Optional[int]
-    minimum_payment_pct: Optional[Decimal]
+    installment_amount: int | None
+    minimum_payment: int | None
+    minimum_payment_pct: Decimal | None
     is_active: bool
     is_closed: bool
-    closed_at: Optional[datetime]
+    closed_at: datetime | None
     avalanche_priority: int
-    notes: Optional[str]
+    notes: str | None
     created_at: datetime
     updated_at: datetime
 

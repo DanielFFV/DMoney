@@ -6,12 +6,12 @@ Router fino: solo validación, delega en BillService.
 """
 
 from datetime import date, datetime
-from typing import Annotated, Optional
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.api.dependencies import CurrentUser, BillRepoDep
+from app.api.dependencies import BillRepoDep, CurrentUser
 from app.services.bill_service import BillService
 
 router = APIRouter()
@@ -28,29 +28,29 @@ class BillCreate(BaseModel):
     frequency: str = Field(default="monthly", max_length=50)
     currency: str = Field(default="COP", max_length=3)
     is_active: bool = True
-    payment_method: Optional[str] = Field(default=None, max_length=100)
+    payment_method: str | None = Field(default=None, max_length=100)
     auto_pay: bool = False
     reminder_days_before: int = Field(default=3, ge=0)
-    gmail_message_id: Optional[str] = Field(default=None, max_length=255)
-    content_hash: Optional[str] = Field(default=None, max_length=64)
-    notes: Optional[str] = None
+    gmail_message_id: str | None = Field(default=None, max_length=255)
+    content_hash: str | None = Field(default=None, max_length=64)
+    notes: str | None = None
 
 
 class BillUpdate(BaseModel):
-    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    provider: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    bill_type: Optional[str] = Field(default=None, min_length=1, max_length=100)
-    amount: Optional[int] = Field(default=None, gt=0)
-    billing_cycle_start: Optional[date] = None
-    billing_cycle_end: Optional[date] = None
-    due_date: Optional[date] = None
-    frequency: Optional[str] = Field(default=None, max_length=50)
-    currency: Optional[str] = Field(default=None, max_length=3)
-    is_active: Optional[bool] = None
-    payment_method: Optional[str] = Field(default=None, max_length=100)
-    auto_pay: Optional[bool] = None
-    reminder_days_before: Optional[int] = Field(default=None, ge=0)
-    notes: Optional[str] = None
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    provider: str | None = Field(default=None, min_length=1, max_length=200)
+    bill_type: str | None = Field(default=None, min_length=1, max_length=100)
+    amount: int | None = Field(default=None, gt=0)
+    billing_cycle_start: date | None = None
+    billing_cycle_end: date | None = None
+    due_date: date | None = None
+    frequency: str | None = Field(default=None, max_length=50)
+    currency: str | None = Field(default=None, max_length=3)
+    is_active: bool | None = None
+    payment_method: str | None = Field(default=None, max_length=100)
+    auto_pay: bool | None = None
+    reminder_days_before: int | None = Field(default=None, ge=0)
+    notes: str | None = None
 
 
 class BillRead(BaseModel):
@@ -69,15 +69,15 @@ class BillRead(BaseModel):
     frequency: str
     is_active: bool
     is_paid: bool
-    paid_at: Optional[datetime]
-    paid_amount: Optional[int]
-    payment_method: Optional[str]
+    paid_at: datetime | None
+    paid_amount: int | None
+    payment_method: str | None
     auto_pay: bool
     reminder_days_before: int
     reminder_sent: bool
-    gmail_message_id: Optional[str]
-    content_hash: Optional[str]
-    notes: Optional[str]
+    gmail_message_id: str | None
+    content_hash: str | None
+    notes: str | None
     created_at: datetime
     updated_at: datetime
 

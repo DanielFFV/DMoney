@@ -7,9 +7,9 @@ Router fino: solo validación, delega en InvestmentService.
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Optional
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import CurrentUser, InvestmentRepoDep
@@ -25,25 +25,25 @@ class InvestmentCreate(BaseModel):
     invested_amount: int = Field(gt=0, description="Monto invertido en COP")
     current_value: int = Field(ge=0, description="Valor actual en COP")
     start_date: date
-    ea_return: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    mv_return: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    maturity_date: Optional[date] = None
+    ea_return: Decimal | None = Field(default=None, ge=0, le=1)
+    mv_return: Decimal | None = Field(default=None, ge=0, le=1)
+    maturity_date: date | None = None
     is_liquid: bool = True
-    notes: Optional[str] = None
+    notes: str | None = None
 
 
 class InvestmentUpdate(BaseModel):
-    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    institution: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    investment_type: Optional[str] = Field(default=None, min_length=1, max_length=100)
-    invested_amount: Optional[int] = Field(default=None, gt=0)
-    current_value: Optional[int] = Field(default=None, ge=0)
-    start_date: Optional[date] = None
-    ea_return: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    mv_return: Optional[Decimal] = Field(default=None, ge=0, le=1)
-    maturity_date: Optional[date] = None
-    is_liquid: Optional[bool] = None
-    notes: Optional[str] = None
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    institution: str | None = Field(default=None, min_length=1, max_length=200)
+    investment_type: str | None = Field(default=None, min_length=1, max_length=100)
+    invested_amount: int | None = Field(default=None, gt=0)
+    current_value: int | None = Field(default=None, ge=0)
+    start_date: date | None = None
+    ea_return: Decimal | None = Field(default=None, ge=0, le=1)
+    mv_return: Decimal | None = Field(default=None, ge=0, le=1)
+    maturity_date: date | None = None
+    is_liquid: bool | None = None
+    notes: str | None = None
 
 
 class InvestmentRead(BaseModel):
@@ -56,15 +56,15 @@ class InvestmentRead(BaseModel):
     investment_type: str
     invested_amount: int
     current_value: int
-    ea_return: Optional[Decimal]
-    mv_return: Optional[Decimal]
+    ea_return: Decimal | None
+    mv_return: Decimal | None
     start_date: date
-    maturity_date: Optional[date]
-    last_valuation_date: Optional[date]
+    maturity_date: date | None
+    last_valuation_date: date | None
     is_active: bool
     is_liquid: bool
     total_returns: int
-    notes: Optional[str]
+    notes: str | None
     created_at: datetime
     updated_at: datetime
 

@@ -10,9 +10,20 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import decode_token
+from app.domain.repositories.transaction_repo import TransactionRepository
 from app.infrastructure.database.models import UserModel
 from app.infrastructure.database.session import get_session
-from app.infrastructure.repositories.sql_transaction_repo import SqlTransactionRepository
+from app.repositories.protocols import (
+    BillRepository,
+    BudgetRepository,
+    CashFlowRepository,
+    DebtRepository,
+    ExpenseRepository,
+    IncomeRepository,
+    InvestmentRepository,
+    MonthCloseRepository,
+    PayslipRepository,
+)
 from app.repositories.sql_bill_repo import SQLBillRepo
 from app.repositories.sql_budget_repo import SQLBudgetRepo
 from app.repositories.sql_cash_flow_repo import SQLCashFlowRepo
@@ -77,7 +88,7 @@ async def get_transaction_repo(
     return SqlTransactionRepository(session)
 
 
-TransactionRepoDep = Annotated[SqlTransactionRepository, Depends(get_transaction_repo)]
+TransactionRepoDep = Annotated[TransactionRepository, Depends(get_transaction_repo)]
 
 
 # Repository dependencies (domain aggregates)
@@ -135,12 +146,12 @@ async def get_month_close_repo(
     return SQLMonthCloseRepo(session)
 
 
-IncomeRepoDep = Annotated[SQLIncomeRepo, Depends(get_income_repo)]
-ExpenseRepoDep = Annotated[SQLExpenseRepo, Depends(get_expense_repo)]
-DebtRepoDep = Annotated[SQLDebtRepo, Depends(get_debt_repo)]
-InvestmentRepoDep = Annotated[SQLInvestmentRepo, Depends(get_investment_repo)]
-BudgetRepoDep = Annotated[SQLBudgetRepo, Depends(get_budget_repo)]
-PayslipRepoDep = Annotated[SQLPayslipRepo, Depends(get_payslip_repo)]
-BillRepoDep = Annotated[SQLBillRepo, Depends(get_bill_repo)]
-CashFlowRepoDep = Annotated[SQLCashFlowRepo, Depends(get_cash_flow_repo)]
-MonthCloseRepoDep = Annotated[SQLMonthCloseRepo, Depends(get_month_close_repo)]
+IncomeRepoDep = Annotated[IncomeRepository, Depends(get_income_repo)]
+ExpenseRepoDep = Annotated[ExpenseRepository, Depends(get_expense_repo)]
+DebtRepoDep = Annotated[DebtRepository, Depends(get_debt_repo)]
+InvestmentRepoDep = Annotated[InvestmentRepository, Depends(get_investment_repo)]
+BudgetRepoDep = Annotated[BudgetRepository, Depends(get_budget_repo)]
+PayslipRepoDep = Annotated[PayslipRepository, Depends(get_payslip_repo)]
+BillRepoDep = Annotated[BillRepository, Depends(get_bill_repo)]
+CashFlowRepoDep = Annotated[CashFlowRepository, Depends(get_cash_flow_repo)]
+MonthCloseRepoDep = Annotated[MonthCloseRepository, Depends(get_month_close_repo)]

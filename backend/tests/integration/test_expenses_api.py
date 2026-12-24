@@ -163,3 +163,8 @@ class TestExpensesAPI:
         )
         assert response.status_code == 200
         assert response.json() == 120000
+
+    @pytest.mark.asyncio
+    async def test_unauthenticated_request_returns_401(self, client: AsyncClient):
+        response = await client.get("/api/v1/expenses/99999")
+        assert response.status_code == 401
