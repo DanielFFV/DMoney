@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.security import (
     create_token_pair,
     generate_totp_secret,
@@ -73,7 +74,7 @@ class AuthService:
             user_id=user_id,
             token_hash=refresh_hash,
             expires_at=datetime.now(UTC)
-            + timedelta(days=7),  # settings.jwt_refresh_token_expire_days
+            + timedelta(days=settings.jwt_refresh_token_expire_days),
         )
         self.session.add(refresh_model)
         await self.session.commit()
@@ -119,7 +120,7 @@ class AuthService:
         new_refresh_model = RefreshTokenModel(
             user_id=user_id,
             token_hash=new_refresh_hash,
-            expires_at=now + timedelta(days=7),
+            expires_at=now + timedelta(days=settings.jwt_refresh_token_expire_days),
         )
         self.session.add(new_refresh_model)
         await self.session.commit()
@@ -151,7 +152,11 @@ class AuthService:
     # ------------------------------------------------------------------
 
     async def enable_totp(self, user_id: int) -> str:
-        """Genera y guarda el secreto TOTP del usuario. Devuelve el secreto (para QR)."""
+        """Genera y guarda el secreto TOTP del usuario (sin habilitar 2FA aún).
+
+        Devuelve el secreto (para mostrar el QR). El 2FA solo se habilita
+        tras confirmar un código válido con :meth:`confirm_totp`.
+        """
         stmt = select(UserModel).where(UserModel.id == user_id)
         result = await self.session.execute(stmt)
         user = result.scalar_one_or_none()
@@ -160,17 +165,32 @@ class AuthService:
 
         secret = generate_totp_secret()
         user.totp_secret = secret
-        user.is_2fa_enabled = True
         await self.session.commit()
         return secret
 
+    async def confirm_totp(self, user_id: int, code: str) -> bool:
+        """Verifica un código TOTP y, si es válido, habilita el 2FA del usuario.
+
+        Returns True si el código fue válido y el 2FA se habilitó; False en caso contrario.
+        """
+        stmt = select(UserModel).where(UserModel.id == user_id)
+        result = await self.session.execute(stmt)
+        user = result.scalar_one_or_none()
+        if user is None or not user.totp_secret:
+            return False
+
+        if not verify_totp_code(user.totp_secret, code):
+            return False
+
+        user.is_2fa_enabled = True
+        await self.session.commit()
+        return True
+
     async def verify_totp(self, user_id: int, code: str) -> bool:
         """Verifica un código TOTP contra el secreto guardado del usuario."""
-        stmt = select(UserModel.totp_secret, UserModel.is_2fa_enabled).where(
-            UserModel.id == user_id
-        )
+        stmt = select(UserModel.totp_secret).where(UserModel.id == user_id)
         result = await self.session.execute(stmt)
         row = result.first()
-        if row is None or not row[1] or not row[0]:
+        if row is None or not row[0]:
             return False
         return verify_totp_code(row[0], code)

@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     )
     jwt_algorithm: str = Field(default="HS256", validation_alias="JWT_ALGORITHM")
     jwt_access_token_expire_minutes: int = Field(default=15, validation_alias="JWT_ACCESS_TOKEN_EXPIRE_MINUTES")
-    jwt_refresh_token_expire_days: int = Field(default=30, validation_alias="JWT_REFRESH_TOKEN_EXPIRE_DAYS")
+    jwt_refresh_token_expire_days: int = Field(default=7, validation_alias="JWT_REFRESH_TOKEN_EXPIRE_DAYS")
 
     # Argon2
     argon2_time_cost: int = Field(default=3, validation_alias="ARGON2_TIME_COST")

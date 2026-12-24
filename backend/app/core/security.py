@@ -106,7 +106,7 @@ def verify_token(token: str) -> TokenPayload | None:
     """Valida un JWT y devuelve su payload tipado, o None si es inválido."""
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except Exception:
+    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
         return None
 
     user_id_raw = payload.get("sub")

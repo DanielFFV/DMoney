@@ -78,6 +78,37 @@ class TestAuthAPI:
         assert response.status_code == 401
 
     @pytest.mark.asyncio
+    async def test_refresh_rejects_rotated_token(self, client: AsyncClient, test_user):
+        """Tras rotar, el refresh token anterior debe ser rechazado (401)."""
+        login_resp = await client.post(
+            "/api/v1/auth/login",
+            json={"email": "test@example.com", "password": "password123"},
+        )
+        tokens = login_resp.json()
+
+        # Rotar una vez
+        rotate_resp = await client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": tokens["refresh_token"]},
+        )
+        assert rotate_resp.status_code == 200
+        new_tokens = rotate_resp.json()
+
+        # Reutilizar el token anterior (ya rotado/revocado) -> 401
+        reuse_resp = await client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": tokens["refresh_token"]},
+        )
+        assert reuse_resp.status_code == 401
+
+        # El token nuevo sigue funcionando
+        rotate_resp2 = await client.post(
+            "/api/v1/auth/refresh",
+            json={"refresh_token": new_tokens["refresh_token"]},
+        )
+        assert rotate_resp2.status_code == 200
+
+    @pytest.mark.asyncio
     async def test_logout_revokes_refresh_token(self, client: AsyncClient, test_user):
         """Logout revoca el refresh token; ya no puede usarse."""
         login_resp = await client.post(
