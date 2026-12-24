@@ -2,6 +2,8 @@
 FastAPI application factory.
 """
 
+import importlib
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -45,6 +47,7 @@ def create_app() -> FastAPI:
     from app.api.debts import router as debts_router
     from app.api.expenses import router as expenses_router
     from app.api.health import router as health_router
+    import_router = importlib.import_module("app.api.import").router
     from app.api.incomes import router as incomes_router
     from app.api.investments import router as investments_router
     from app.api.month_close import router as month_close_router
@@ -53,6 +56,8 @@ def create_app() -> FastAPI:
 
     # Auth (Task 2.4)
     app.include_router(auth_router, prefix="/api/v1/auth", tags=["auth"])
+    # Excel import (Task 2.5)
+    app.include_router(import_router, prefix="/api/v1/import", tags=["import"])
     # Domain aggregates (Task 2.3)
     app.include_router(incomes_router, prefix="/api/v1/incomes", tags=["incomes"])
     app.include_router(
