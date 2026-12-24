@@ -5,7 +5,7 @@ Uses SQLAlchemy 2.0 select() for queries.
 Returns domain models, not ORM models.
 """
 
-from datetime import date, datetime
+from datetime import date as date_cls, datetime
 from decimal import Decimal
 from typing import Optional, Sequence
 
@@ -50,7 +50,7 @@ class SQLIncomeRepo(IncomeRepository):
         category: str,
         amount: int,
         description: str,
-        date: date,
+        date: date_cls,
         source: str,
         exchange_rate: Optional[Decimal] = None,
         currency: str = "COP",
@@ -102,11 +102,11 @@ class SQLIncomeRepo(IncomeRepository):
     
     async def get_monthly(self, user_id: int, year: int, month: int) -> Sequence[Income]:
         """Get all incomes for a specific month."""
-        start_date = date(year, month, 1)
+        start_date = date_cls(year, month, 1)
         if month == 12:
-            end_date = date(year + 1, 1, 1)
+            end_date = date_cls(year + 1, 1, 1)
         else:
-            end_date = date(year, month + 1, 1)
+            end_date = date_cls(year, month + 1, 1)
         
         stmt = (
             select(IncomeModel)
@@ -169,8 +169,8 @@ class SQLIncomeRepo(IncomeRepository):
     async def get_total(
         self,
         user_id: int,
-        start_date: date,
-        end_date: date,
+        start_date: date_cls,
+        end_date: date_cls,
     ) -> int:
         """Get total income for a date range."""
         stmt = (

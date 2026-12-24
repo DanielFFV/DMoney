@@ -5,7 +5,7 @@ Uses SQLAlchemy 2.0 select() for queries.
 Returns domain models, not ORM models.
 """
 
-from datetime import date, datetime
+from datetime import date as date_cls, datetime
 from decimal import Decimal
 from typing import Optional, Sequence
 
@@ -53,7 +53,7 @@ class SQLExpenseRepo(ExpenseRepository):
         category: str,
         amount: int,
         description: str,
-        date: date,
+        date: date_cls,
         merchant: Optional[str] = None,
         exchange_rate: Optional[Decimal] = None,
         currency: str = "COP",
@@ -109,11 +109,11 @@ class SQLExpenseRepo(ExpenseRepository):
     
     async def get_monthly(self, user_id: int, year: int, month: int) -> Sequence[Expense]:
         """Get all expenses for a specific month."""
-        start_date = date(year, month, 1)
+        start_date = date_cls(year, month, 1)
         if month == 12:
-            end_date = date(year + 1, 1, 1)
+            end_date = date_cls(year + 1, 1, 1)
         else:
-            end_date = date(year, month + 1, 1)
+            end_date = date_cls(year, month + 1, 1)
         
         stmt = (
             select(ExpenseModel)
@@ -176,8 +176,8 @@ class SQLExpenseRepo(ExpenseRepository):
     async def get_total(
         self,
         user_id: int,
-        start_date: date,
-        end_date: date,
+        start_date: date_cls,
+        end_date: date_cls,
     ) -> int:
         """Get total expenses for a date range."""
         stmt = (

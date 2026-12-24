@@ -8,7 +8,7 @@ Using Protocol classes enables dependency inversion and makes testing easier.
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Protocol, Optional, List, Sequence
+from typing import Protocol, Optional, Sequence
 from abc import abstractmethod
 
 

@@ -6,6 +6,7 @@ Following TDD: First test fails, then implementation makes it pass.
 
 import pytest
 from datetime import date
+from decimal import Decimal
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.protocols import IncomeRepository
@@ -347,7 +348,7 @@ class TestMonthCloseRepository:
             total_income=5_000_000,
             total_expenses=2_000_000,
             net_savings=3_000_000,
-            savings_rate=60.0,
+            savings_rate=Decimal("60"),
             net_worth=50_000_000,
         )
         
