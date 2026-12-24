@@ -5,6 +5,7 @@ Investment service - thin over InvestmentRepository with business logic validati
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from app.repositories.protocols import Investment, InvestmentRepository
 
@@ -12,7 +13,7 @@ from app.repositories.protocols import Investment, InvestmentRepository
 class InvestmentService:
     """Service for investment operations."""
 
-    def __init__(self, repo: InvestmentRepository):
+    def __init__(self, repo: InvestmentRepository) -> None:
         self._repo = repo
 
     async def add_investment(
@@ -68,12 +69,14 @@ class InvestmentService:
         return await self._repo.get_active(user_id)
 
     async def update_investment(
-        self, investment_id: int, **kwargs
+        self, investment_id: int, **kwargs: dict[str, Any]
     ) -> Investment | None:
         """Update an investment record."""
         return await self._repo.update(investment_id, **kwargs)
 
-    async def delete_investment(self, investment_id: int) -> bool:
+    async def delete_investment(
+        self, investment_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
         """Delete an investment record."""
         return await self._repo.delete(investment_id)
 

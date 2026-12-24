@@ -5,6 +5,7 @@ Month close service - thin over MonthCloseRepository with business logic validat
 from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
 from app.repositories.protocols import MonthClose, MonthCloseRepository
 
@@ -12,7 +13,7 @@ from app.repositories.protocols import MonthClose, MonthCloseRepository
 class MonthCloseService:
     """Service for month close operations."""
 
-    def __init__(self, repo: MonthCloseRepository):
+    def __init__(self, repo: MonthCloseRepository) -> None:
         self._repo = repo
 
     async def add_month_close(
@@ -104,12 +105,14 @@ class MonthCloseService:
         return await self._repo.get_recent(user_id, limit)
 
     async def update_month_close(
-        self, month_close_id: int, **kwargs
+        self, month_close_id: int, **kwargs: dict[str, Any]
     ) -> MonthClose | None:
         """Update a month close record."""
         return await self._repo.update(month_close_id, **kwargs)
 
-    async def delete_month_close(self, month_close_id: int) -> bool:
+    async def delete_month_close(
+        self, month_close_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
         """Delete a month close record."""
         return await self._repo.delete(month_close_id)
 

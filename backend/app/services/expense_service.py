@@ -5,6 +5,7 @@ Expense service - thin over ExpenseRepository with business logic validation.
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from app.repositories.protocols import Expense, ExpenseRepository
 
@@ -12,7 +13,7 @@ from app.repositories.protocols import Expense, ExpenseRepository
 class ExpenseService:
     """Service for expense operations."""
 
-    def __init__(self, repo: ExpenseRepository):
+    def __init__(self, repo: ExpenseRepository) -> None:
         self._repo = repo
 
     async def add_expense(
@@ -72,12 +73,12 @@ class ExpenseService:
         return await self._repo.get_monthly(user_id, year, month)
 
     async def update_expense(
-        self, expense_id: int, **kwargs
+        self, expense_id: int, **kwargs: dict[str, Any]
     ) -> Expense | None:
         """Update an expense record."""
         return await self._repo.update(expense_id, **kwargs)
 
-    async def delete_expense(self, expense_id: int) -> bool:
+    async def delete_expense(self, expense_id: int, **kwargs: dict[str, Any]) -> bool:
         """Delete an expense record."""
         return await self._repo.delete(expense_id)
 

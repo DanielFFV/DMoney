@@ -4,6 +4,7 @@ Payslip service - thin over PayslipRepository with business logic validation.
 
 from collections.abc import Sequence
 from datetime import date
+from typing import Any
 
 from app.repositories.protocols import Payslip, PayslipRepository
 
@@ -11,7 +12,7 @@ from app.repositories.protocols import Payslip, PayslipRepository
 class PayslipService:
     """Service for payslip operations."""
 
-    def __init__(self, repo: PayslipRepository):
+    def __init__(self, repo: PayslipRepository) -> None:
         self._repo = repo
 
     async def add_payslip(
@@ -125,12 +126,12 @@ class PayslipService:
         )
 
     async def update_payslip(
-        self, payslip_id: int, **kwargs
+        self, payslip_id: int, **kwargs: dict[str, Any]
     ) -> Payslip | None:
         """Update a payslip record."""
         return await self._repo.update(payslip_id, **kwargs)
 
-    async def delete_payslip(self, payslip_id: int) -> bool:
+    async def delete_payslip(self, payslip_id: int, **kwargs: dict[str, Any]) -> bool:
         """Delete a payslip record."""
         return await self._repo.delete(payslip_id)
 

@@ -4,6 +4,7 @@ Cash flow service - thin over CashFlowRepository with business logic validation.
 
 from collections.abc import Sequence
 from datetime import date, datetime
+from typing import Any
 
 from app.repositories.protocols import CashFlow, CashFlowRepository
 
@@ -11,7 +12,7 @@ from app.repositories.protocols import CashFlow, CashFlowRepository
 class CashFlowService:
     """Service for cash flow operations."""
 
-    def __init__(self, repo: CashFlowRepository):
+    def __init__(self, repo: CashFlowRepository) -> None:
         self._repo = repo
 
     async def add_cash_flow(
@@ -75,12 +76,14 @@ class CashFlowService:
         return await self._repo.get_by_source(source_type, source_id)
 
     async def update_cash_flow(
-        self, cash_flow_id: int, **kwargs
+        self, cash_flow_id: int, **kwargs: dict[str, Any]
     ) -> CashFlow | None:
         """Update a cash flow record."""
         return await self._repo.update(cash_flow_id, **kwargs)
 
-    async def delete_cash_flow(self, cash_flow_id: int) -> bool:
+    async def delete_cash_flow(
+        self, cash_flow_id: int, **kwargs: dict[str, Any]
+    ) -> bool:
         """Delete a cash flow record."""
         return await self._repo.delete(cash_flow_id)
 

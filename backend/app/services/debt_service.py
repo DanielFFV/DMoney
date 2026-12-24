@@ -5,6 +5,7 @@ Debt service - thin over DebtRepository with business logic validation.
 from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from app.repositories.protocols import Debt, DebtRepository
 
@@ -12,7 +13,7 @@ from app.repositories.protocols import Debt, DebtRepository
 class DebtService:
     """Service for debt operations."""
 
-    def __init__(self, repo: DebtRepository):
+    def __init__(self, repo: DebtRepository) -> None:
         self._repo = repo
 
     async def add_debt(
@@ -95,11 +96,11 @@ class DebtService:
         """Get all active debts for a user."""
         return await self._repo.get_active(user_id)
 
-    async def update_debt(self, debt_id: int, **kwargs) -> Debt | None:
+    async def update_debt(self, debt_id: int, **kwargs: dict[str, Any]) -> Debt | None:
         """Update a debt record."""
         return await self._repo.update(debt_id, **kwargs)
 
-    async def delete_debt(self, debt_id: int) -> bool:
+    async def delete_debt(self, debt_id: int, **kwargs: dict[str, Any]) -> bool:
         """Delete a debt record."""
         return await self._repo.delete(debt_id)
 

@@ -4,6 +4,7 @@ Bill service - thin over BillRepository with business logic validation.
 
 from collections.abc import Sequence
 from datetime import date
+from typing import Any
 
 from app.repositories.protocols import Bill, BillRepository
 
@@ -11,7 +12,7 @@ from app.repositories.protocols import Bill, BillRepository
 class BillService:
     """Service for bill operations."""
 
-    def __init__(self, repo: BillRepository):
+    def __init__(self, repo: BillRepository) -> None:
         self._repo = repo
 
     async def add_bill(
@@ -82,11 +83,11 @@ class BillService:
         """Get all active bills for a user."""
         return await self._repo.get_active(user_id)
 
-    async def update_bill(self, bill_id: int, **kwargs) -> Bill | None:
+    async def update_bill(self, bill_id: int, **kwargs: dict[str, Any]) -> Bill | None:
         """Update a bill record."""
         return await self._repo.update(bill_id, **kwargs)
 
-    async def delete_bill(self, bill_id: int) -> bool:
+    async def delete_bill(self, bill_id: int, **kwargs: dict[str, Any]) -> bool:
         """Delete a bill record."""
         return await self._repo.delete(bill_id)
 

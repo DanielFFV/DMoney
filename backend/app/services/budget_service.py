@@ -4,6 +4,7 @@ Budget service - thin over BudgetRepository with business logic validation.
 
 from collections.abc import Sequence
 from datetime import date
+from typing import Any
 
 from app.repositories.protocols import Budget, BudgetRepository
 
@@ -11,7 +12,7 @@ from app.repositories.protocols import Budget, BudgetRepository
 class BudgetService:
     """Service for budget operations."""
 
-    def __init__(self, repo: BudgetRepository):
+    def __init__(self, repo: BudgetRepository) -> None:
         self._repo = repo
 
     async def add_budget(
@@ -67,12 +68,12 @@ class BudgetService:
         )
 
     async def update_budget(
-        self, budget_id: int, **kwargs
+        self, budget_id: int, **kwargs: dict[str, Any]
     ) -> Budget | None:
         """Update a budget record."""
         return await self._repo.update(budget_id, **kwargs)
 
-    async def delete_budget(self, budget_id: int) -> bool:
+    async def delete_budget(self, budget_id: int, **kwargs: dict[str, Any]) -> bool:
         """Delete a budget record."""
         return await self._repo.delete(budget_id)
 

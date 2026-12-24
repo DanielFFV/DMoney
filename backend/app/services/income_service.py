@@ -5,6 +5,7 @@ Income service - thin over IncomeRepository with business logic validation.
 from collections.abc import Sequence
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
 from app.repositories.protocols import Income, IncomeRepository
 
@@ -12,7 +13,7 @@ from app.repositories.protocols import Income, IncomeRepository
 class IncomeService:
     """Service for income operations."""
 
-    def __init__(self, repo: IncomeRepository):
+    def __init__(self, repo: IncomeRepository) -> None:
         self._repo = repo
 
     async def add_income(
@@ -68,12 +69,12 @@ class IncomeService:
         return await self._repo.get_monthly(user_id, year, month)
 
     async def update_income(
-        self, income_id: int, **kwargs
+        self, income_id: int, **kwargs: dict[str, Any]
     ) -> Income | None:
         """Update an income record."""
         return await self._repo.update(income_id, **kwargs)
 
-    async def delete_income(self, income_id: int) -> bool:
+    async def delete_income(self, income_id: int, **kwargs: dict[str, Any]) -> bool:
         """Delete an income record."""
         return await self._repo.delete(income_id)
 
