@@ -118,6 +118,40 @@ def _parse_amount(value: object) -> int | None:
         return None
 
 
+def _valid_date(raw: object) -> bool:
+    """True si el valor de celda es una fecha parseable."""
+    return _parse_date(raw) is not None
+
+
+def _required_category(raw: object) -> bool:
+    """True si la categoría está presente, no vacía y no es 'TOTAL'."""
+    if raw is None or (isinstance(raw, float) and raw != raw):
+        return False
+    text = str(raw).strip()
+    return bool(text) and text.upper() != "TOTAL"
+
+
+def _positive_amount(raw: object) -> bool:
+    """True si el monto es un entero positivo."""
+    amount = _parse_amount(raw)
+    return amount is not None and amount > 0
+
+
+def _clean_description(raw: object) -> str:
+    """Devuelve la descripción limpia, o cadena vacía si falta/NaN."""
+    if raw is None or (isinstance(raw, float) and raw != raw):
+        return ""
+    return str(raw).strip()
+
+
+def _resolve_tipo(cell_tipo: object, tipo_hoja: str | None) -> str | None:
+    """Resuelve el tipo de movimiento desde la celda o el tipo de hoja."""
+    tipo = _tipo_from_value(cell_tipo)
+    if tipo is None:
+        tipo = tipo_hoja
+    return tipo if tipo in ("ingreso", "gasto") else None
+
+
 def _content_hash(user_id: int, tipo: str, row: _ImportRow) -> str:
     """Hash determinista para detectar duplicados dentro de una importación."""
     payload = "|".join(str(row[k]) for k in ("date", "category", "amount", "description"))
@@ -241,35 +275,28 @@ class ImportService:
                 return None
             return row.iloc[idx]
 
-        fecha = _parse_date(cell("date"))
-        category = cell("category")
-        amount = _parse_amount(cell("amount"))
-        description = cell("description")
+        date_raw = cell("date")
+        category_raw = cell("category")
+        amount_raw = cell("amount")
+        description_raw = cell("description")
+        tipo_raw = cell("tipo")
 
-        if fecha is None:
+        if not _valid_date(date_raw):
             return None
-        if category is None or (isinstance(category, float) and category != category):
+        if not _required_category(category_raw):
             return None
-        category = str(category).strip()
-        if not category or category.upper() == "TOTAL":
+        category = str(category_raw).strip()
+        if not _positive_amount(amount_raw):
             return None
-        if amount is None or amount <= 0:
-            return None
-        if description is None or (
-            isinstance(description, float) and description != description
-        ):
-            description = ""
-        else:
-            description = str(description).strip()
+        amount = _parse_amount(amount_raw)
+        description = _clean_description(description_raw)
 
-        tipo = _tipo_from_value(cell("tipo"))
+        tipo = _resolve_tipo(tipo_raw, tipo_hoja)
         if tipo is None:
-            tipo = tipo_hoja
-        if tipo not in ("ingreso", "gasto"):
             return None
 
         return _ImportRow(
-            date=fecha,
+            date=_parse_date(date_raw),
             category=category,
             amount=amount,
             description=description,

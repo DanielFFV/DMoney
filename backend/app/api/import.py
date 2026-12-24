@@ -7,6 +7,7 @@ Router fino: valida la entrada, delega en ImportService.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Annotated
@@ -22,6 +23,8 @@ from app.api.dependencies import (
 from app.services.import_service import ImportService
 
 router = APIRouter()
+
+logger = logging.getLogger(__name__)
 
 
 class ImportSummary(BaseModel):
@@ -59,6 +62,7 @@ async def import_excel(
         finally:
             Path(tmp_path).unlink(missing_ok=True)
     except Exception as exc:
+        logger.exception("No se pudo procesar el archivo Excel: %s", exc)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="No se pudo procesar el archivo Excel",

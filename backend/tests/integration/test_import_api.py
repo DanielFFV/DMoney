@@ -144,3 +144,119 @@ async def test_import_excel_missing_auth(client: AsyncClient, tmp_path):
         )
 
     assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_import_excel_bad_amounts_are_skipped(client: AsyncClient, auth_headers, tmp_path):
+    """Montos nulos, cero o negativos se saltan y no se importan."""
+    file_path = tmp_path / "import.xlsx"
+    _write_xlsx(
+        file_path,
+        incomes=[
+            {
+                "Fecha": "2026-04-10",
+                "Categoría": "Sueldo",
+                "Monto (COP)": 0,
+                "Descripción": "monto cero",
+            },
+            {
+                "Fecha": "2026-04-11",
+                "Categoría": "Sueldo",
+                "Monto (COP)": -5000,
+                "Descripción": "monto negativo",
+            },
+            {
+                "Fecha": "2026-04-12",
+                "Categoría": "Sueldo",
+                "Monto (COP)": 3000000,
+                "Descripción": "monto valido",
+            },
+        ],
+        expenses=[],
+    )
+
+    with open(file_path, "rb") as f:
+        response = await client.post(
+            "/api/v1/import/",
+            files={
+                "file": (
+                    "import.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            headers=auth_headers,
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["records_imported"] == 1
+    assert data["incomes"] == 1
+    assert data["skipped"] == 2
+
+
+@pytest.mark.asyncio
+async def test_import_excel_unknown_sheet_is_skipped(client: AsyncClient, auth_headers, tmp_path):
+    """Hoja con nombre desconocido (Presupuesto) no importa registros."""
+    file_path = tmp_path / "import.xlsx"
+    with pd.ExcelWriter(file_path) as writer:
+        pd.DataFrame(
+            [
+                {
+                    "Fecha": "2026-04-10",
+                    "Categoría": "Sueldo",
+                    "Monto (COP)": 3000000,
+                    "Descripción": "Sueldo",
+                }
+            ]
+        ).to_excel(writer, sheet_name="Presupuesto", index=False)
+
+    with open(file_path, "rb") as f:
+        response = await client.post(
+            "/api/v1/import/",
+            files={
+                "file": (
+                    "import.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            headers=auth_headers,
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["records_imported"] == 0
+
+
+@pytest.mark.asyncio
+async def test_import_excel_missing_required_columns(client: AsyncClient, auth_headers, tmp_path):
+    """Hoja que falta una columna obligatoria (Monto) no importa registros."""
+    file_path = tmp_path / "import.xlsx"
+    with pd.ExcelWriter(file_path) as writer:
+        pd.DataFrame(
+            [
+                {
+                    "Fecha": "2026-04-10",
+                    "Categoría": "Sueldo",
+                    "Descripción": "Sueldo",
+                }
+            ]
+        ).to_excel(writer, sheet_name="Ingresos", index=False)
+
+    with open(file_path, "rb") as f:
+        response = await client.post(
+            "/api/v1/import/",
+            files={
+                "file": (
+                    "import.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            headers=auth_headers,
+        )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["records_imported"] == 0
