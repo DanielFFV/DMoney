@@ -66,7 +66,7 @@ async def test_user(session: AsyncSession) -> UserModel:
 @pytest.fixture
 async def auth_headers(test_user: UserModel) -> dict:
     from app.core.security import create_access_token
-    token = create_access_token({"sub": str(test_user.id)})
+    token = create_access_token(test_user.id)
     return {"Authorization": f"Bearer {token}"}
 
 

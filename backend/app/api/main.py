@@ -42,9 +42,10 @@ def create_app() -> FastAPI:
         return {"status": "ok", "version": "0.1.0"}
     
     # Include routers
-    from app.api.v1.endpoints import auth, transactions, users
-    
-    app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
+    from app.api.auth import router as auth_router
+    from app.api.v1.endpoints import transactions, users
+
+    app.include_router(auth_router, prefix="/api/v1/auth", tags=["auth"])
     app.include_router(users.router, prefix="/api/v1/users", tags=["users"])
     app.include_router(transactions.router, prefix="/api/v1/transactions", tags=["transactions"])
     
