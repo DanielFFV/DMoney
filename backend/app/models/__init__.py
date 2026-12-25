@@ -15,6 +15,7 @@ from app.models.cash_flow import CashFlow
 from app.models.month_close import MonthClose
 from app.models.user import User
 from app.models.email_log import EmailIngestionLog
+from app.models.review_queue import ReviewQueueItem
 from app.models.constants import AnnualConstants
 
 __all__ = [
@@ -29,5 +30,6 @@ __all__ = [
     "MonthClose",
     "User",
     "EmailIngestionLog",
+    "ReviewQueueItem",
     "AnnualConstants",
 ]

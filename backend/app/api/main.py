@@ -52,6 +52,7 @@ def create_app() -> FastAPI:
     from app.api.investments import router as investments_router
     from app.api.month_close import router as month_close_router
     from app.api.payslips import router as payslips_router
+    from app.api.review_queue import router as review_queue_router
     from app.api.v1.endpoints import transactions, users
 
     # Auth (Task 2.4)
@@ -75,6 +76,9 @@ def create_app() -> FastAPI:
     )
     app.include_router(
         month_close_router, prefix="/api/v1/month_close", tags=["month_close"]
+    )
+    app.include_router(
+        review_queue_router, prefix="/api/v1/review_queue", tags=["review_queue"]
     )
     app.include_router(avalanche_router, prefix="/api/v1/avalanche", tags=["avalanche"])
     # Health (root path, no version prefix)
