@@ -25,6 +25,7 @@ from app.infrastructure.database.session import get_session
 from app.models.review_queue import (
     RESOLVE_ACTION_APPROVED,
     RESOLVE_ACTION_EDITED,
+    RESOLVE_ACTION_REJECTED,
     RESOLVE_ACTIONS,
     REVIEW_STATUSES,
     STATUS_DISMISSED,
@@ -198,7 +199,9 @@ async def resolve_review_queue_item(
         )
 
     now = datetime.now(UTC)
-    item.status = STATUS_RESOLVED if request.action != "rejected" else STATUS_DISMISSED
+    item.status = (
+        STATUS_RESOLVED if request.action != RESOLVE_ACTION_REJECTED else STATUS_DISMISSED
+    )
     item.resolved_at = now
     item.resolved_by = current_user.id
     item.resolved_action = request.action

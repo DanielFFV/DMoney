@@ -31,6 +31,11 @@ from app.integrations.gmail.parser import parse_email
 from app.integrations.gmail.queue import EmailQueue
 from app.integrations.gmail.verifier import verify_sender
 from app.models.email_log import EmailIngestionLog
+from app.models.review_queue import (
+    REASON_PARSER_FAILED,
+    STATUS_PENDING,
+    ReviewQueueItem,
+)
 
 
 class EmailIngestionService:
@@ -106,7 +111,26 @@ class EmailIngestionService:
             raw = parse_email(normalized.text_content)
 
             if raw is None:
-                # Paso 7: encolar para LLM fallback (Sprint 4).
+                # Paso 7: crear ítem de revisión humana y encolar para LLM
+                # fallback (Sprint 4). El ítem se vincula al log de ingesta
+                # mediante gmail_message_id y review_queue_id.
+                sender_domain = ""
+                if "@" in message.sender:
+                    sender_domain = message.sender.rsplit("@", 1)[-1]
+
+                review_item = ReviewQueueItem(
+                    gmail_message_id=message.message_id,
+                    content_hash=normalized.content_hash,
+                    sender=message.sender,
+                    sender_domain=sender_domain,
+                    reason=REASON_PARSER_FAILED,
+                    status=STATUS_PENDING,
+                    validation_result="queued",
+                    error_message="deterministic parser failed, queued for LLM fallback",
+                )
+                self._session.add(review_item)
+                await self._session.flush()
+
                 self._queue.enqueue(
                     gmail_message_id=message.message_id,
                     content_hash=normalized.content_hash,
@@ -124,6 +148,7 @@ class EmailIngestionService:
                     dkim_pass=verification.dkim_pass,
                     dmarc_pass=verification.dmarc_pass,
                     history_id=latest_history_id,
+                    review_queue_id=str(review_item.id),
                 )
                 continue
 
@@ -216,6 +241,7 @@ class EmailIngestionService:
         created_entity_type: str | None = None,
         created_entity_id: int | None = None,
         history_id: str | None = None,
+        review_queue_id: str | None = None,
     ) -> None:
         """Escribe un registro en ``email_ingestion_log`` (nunca el cuerpo del correo).
 
@@ -241,7 +267,7 @@ class EmailIngestionService:
             spf_dkim_dmarc_pass=bool(spf_pass or dkim_pass or dmarc_pass),
             validation_result=result,
             error_message=error_message,
-            review_queue_id=None,
+            review_queue_id=review_queue_id,
             created_entity_type=created_entity_type,
             created_entity_id=created_entity_id,
             history_id=history_id,

@@ -11,6 +11,8 @@ API HTTP autenticada. Nunca se usan credenciales reales.
 
 from __future__ import annotations
 
+from uuid import uuid4
+
 import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +37,7 @@ from app.models.review_queue import (
 async def _insert_item(session: AsyncSession, **overrides) -> ReviewQueueItem:
     """Inserta un ítem de revisión y lo devuelve con su id asignado."""
     data = dict(
-        gmail_message_id="msg-queue-001",
+        gmail_message_id=str(uuid4()),
         content_hash="abc123",
         sender="alertas@davibank.example",
         sender_domain="davibank.example",
@@ -131,7 +133,7 @@ async def test_get_review_queue_item(client: AsyncClient, auth_headers: dict,
     assert response.status_code == 200
     data = response.json()
     assert data["id"] == item.id
-    assert data["gmail_message_id"] == "msg-queue-001"
+    assert data["gmail_message_id"] == item.gmail_message_id
     assert data["status"] == STATUS_PENDING
     assert data["extracted_comercio"] == "EXITO"
     assert data["extracted_monto_cop"] == 125000
