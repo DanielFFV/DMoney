@@ -21,8 +21,9 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.repositories.transaction_repo import TransactionRepository
+from app.infrastructure.database.models import UserModel
 from app.infrastructure.repositories.sql_transaction_repo import SqlTransactionRepository
-from app.integrations.gmail.client import GmailMessage
+from app.integrations.gmail.client import GmailClient, GmailMessage
 from app.integrations.gmail.queue import EmailQueue
 from app.services.email_ingestion_service import EmailIngestionService
 
@@ -31,7 +32,7 @@ from app.services.email_ingestion_service import EmailIngestionService
 # ---------------------------------------------------------------------------
 
 
-class _FakeGmailClient:
+class _FakeGmailClient(GmailClient):
     """Sustituto de prueba de GmailClient que devuelve mensajes precargados.
 
     Reproduce el comportamiento del cliente real: si ``since_history_id`` es
@@ -42,7 +43,7 @@ class _FakeGmailClient:
     def __init__(self, messages: list[GmailMessage]) -> None:
         self._messages = list(messages)
         self.sync_calls: list[str | None] = []
-        self.latest_history_id = "100"
+        self._latest_history_id: str | None = "100"
 
     def sync_emails(self, since_history_id: str | None) -> list[GmailMessage]:
         self.sync_calls.append(since_history_id)
@@ -103,7 +104,9 @@ def _gmail_message(
 
 
 @pytest.mark.asyncio
-async def test_ingest_success_saves_transaction_and_logs(session: AsyncSession, test_user) -> None:
+async def test_ingest_success_saves_transaction_and_logs(
+    session: AsyncSession, test_user: UserModel
+) -> None:
     """Ingesta exitosa: se guarda la transacción y se registra el log."""
     gmail_client = _FakeGmailClient(
         [
@@ -149,7 +152,7 @@ async def test_ingest_success_saves_transaction_and_logs(session: AsyncSession, 
 
 @pytest.mark.asyncio
 async def test_ingest_duplicate_gmail_message_id_is_skipped(
-    session: AsyncSession, test_user
+    session: AsyncSession, test_user: UserModel
 ) -> None:
     """Mismo gmail_message_id se procesa una sola vez (idempotencia)."""
     msg = _gmail_message(
@@ -184,7 +187,9 @@ async def test_ingest_duplicate_gmail_message_id_is_skipped(
 
 
 @pytest.mark.asyncio
-async def test_ingest_duplicate_content_hash_is_skipped(session: AsyncSession, test_user) -> None:
+async def test_ingest_duplicate_content_hash_is_skipped(
+    session: AsyncSession, test_user: UserModel
+) -> None:
     """Mismo content_hash con gmail_message_id diferente se salta."""
     body = _DAVIBANK_V1_BODY
     gmail_client = _FakeGmailClient(
@@ -222,7 +227,9 @@ async def test_ingest_duplicate_content_hash_is_skipped(session: AsyncSession, t
 
 
 @pytest.mark.asyncio
-async def test_ingest_unparseable_email_is_queued_for_llm(session: AsyncSession, test_user) -> None:
+async def test_ingest_unparseable_email_is_queued_for_llm(
+    session: AsyncSession, test_user: UserModel
+) -> None:
     """Correo que no coincide con ningún parser se encola para LLM (Sprint 4)."""
     gmail_client = _FakeGmailClient(
         [
@@ -263,7 +270,9 @@ async def test_ingest_unparseable_email_is_queued_for_llm(session: AsyncSession,
 
 
 @pytest.mark.asyncio
-async def test_ingest_unauthorized_sender_is_rejected(session: AsyncSession, test_user) -> None:
+async def test_ingest_unauthorized_sender_is_rejected(
+    session: AsyncSession, test_user: UserModel
+) -> None:
     """Remitente fuera de la lista de permitidos se rechaza y no se guarda."""
     gmail_client = _FakeGmailClient(
         [
@@ -297,7 +306,9 @@ async def test_ingest_unauthorized_sender_is_rejected(session: AsyncSession, tes
 
 
 @pytest.mark.asyncio
-async def test_ingest_log_never_contains_email_body(session: AsyncSession, test_user) -> None:
+async def test_ingest_log_never_contains_email_body(
+    session: AsyncSession, test_user: UserModel
+) -> None:
     """El registro de ingesta nunca almacena el cuerpo del correo."""
     from sqlalchemy import select
 
@@ -339,7 +350,9 @@ async def test_ingest_log_never_contains_email_body(session: AsyncSession, test_
 
 
 @pytest.mark.asyncio
-async def test_ingest_no_history_id_syncs_nothing(session: AsyncSession, test_user) -> None:
+async def test_ingest_no_history_id_syncs_nothing(
+    session: AsyncSession, test_user: UserModel
+) -> None:
     """Sin since_history_id no se sincronizan correos."""
     gmail_client = _FakeGmailClient(
         [_gmail_message(message_id="msg-ignored", sender="alertas@davibank.example", body_text="x")]

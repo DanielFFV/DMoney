@@ -42,8 +42,8 @@ class EmailIngestionService:
         transaction_repo: TransactionRepository,
         session: AsyncSession,
         allowed_senders: list[str],
+        user_id: int,
         queue: EmailQueue | None = None,
-        user_id: int = 1,
     ) -> None:
         self._gmail_client = gmail_client
         self._transaction_repo = transaction_repo
@@ -69,6 +69,7 @@ class EmailIngestionService:
             failed_verification).
         """
         messages = self._gmail_client.sync_emails(since_history_id)
+        latest_history_id = self._gmail_client.latest_history_id
 
         stats: dict[str, int] = {
             "synced": len(messages),
@@ -92,6 +93,7 @@ class EmailIngestionService:
                     spf_pass=verification.spf_pass,
                     dkim_pass=verification.dkim_pass,
                     dmarc_pass=verification.dmarc_pass,
+                    history_id=latest_history_id,
                 )
                 stats["failed_verification"] += 1
                 continue
@@ -121,6 +123,7 @@ class EmailIngestionService:
                     spf_pass=verification.spf_pass,
                     dkim_pass=verification.dkim_pass,
                     dmarc_pass=verification.dmarc_pass,
+                    history_id=latest_history_id,
                 )
                 continue
 
@@ -168,6 +171,7 @@ class EmailIngestionService:
                 spf_pass=verification.spf_pass,
                 dkim_pass=verification.dkim_pass,
                 dmarc_pass=verification.dmarc_pass,
+                history_id=latest_history_id,
             )
 
         return stats
@@ -211,6 +215,7 @@ class EmailIngestionService:
         dmarc_pass: bool | None = None,
         created_entity_type: str | None = None,
         created_entity_id: int | None = None,
+        history_id: str | None = None,
     ) -> None:
         """Escribe un registro en ``email_ingestion_log`` (nunca el cuerpo del correo).
 
@@ -239,6 +244,7 @@ class EmailIngestionService:
             review_queue_id=None,
             created_entity_type=created_entity_type,
             created_entity_id=created_entity_id,
+            history_id=history_id,
             received_at=message.received_at,
             processed_at=datetime.now(UTC),
         )

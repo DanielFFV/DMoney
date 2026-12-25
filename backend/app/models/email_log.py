@@ -25,6 +25,7 @@ class EmailIngestionLog(Base):
     # Identificadores de Gmail
     gmail_message_id: Mapped[str] = mapped_column(String(255), nullable=False)
     gmail_thread_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    history_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     # Remitente
     sender: Mapped[str] = mapped_column(String(255), nullable=False)
