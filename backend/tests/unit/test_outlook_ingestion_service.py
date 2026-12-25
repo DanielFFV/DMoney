@@ -135,7 +135,7 @@ async def test_ingest_success_saves_transaction_and_logs(session: AsyncSession, 
 
 @pytest.mark.asyncio
 async def test_ingest_duplicate_outlook_message_id_is_skipped(
-    session: AsyncSession, test_user
+    session: AsyncSession, test_user: UserModel
 ) -> None:
     """Mismo outlook message_id se procesa una sola vez (idempotencia)."""
     msg = _outlook_message(
