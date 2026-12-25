@@ -220,6 +220,7 @@ class OutlookIngestionService:
         log_entry = EmailIngestionLog(
             gmail_message_id=message.message_id,
             outlook_message_id=message.message_id,
+            provider="outlook",
             gmail_thread_id=message.internet_message_id,
             history_id=delta_token,
             content_hash=content_hash,

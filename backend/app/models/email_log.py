@@ -21,6 +21,10 @@ class EmailIngestionLog(Base):
     __tablename__ = "email_ingestion_logs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # Proveedor de correo: ``gmail`` o ``outlook``. Se infiere de qué columna
+    # de identificador de mensaje está poblada (gmail_message_id para Gmail,
+    # outlook_message_id para Outlook/Hotmail).
+    provider: Mapped[str | None] = mapped_column(String(20), nullable=True)
     # Identificadores de Gmail
     gmail_message_id: Mapped[str] = mapped_column(String(255), nullable=False)
     gmail_thread_id: Mapped[str | None] = mapped_column(String(255), nullable=True)

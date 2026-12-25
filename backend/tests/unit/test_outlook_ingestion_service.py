@@ -14,6 +14,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.repositories.transaction_repo import TransactionRepository
+from app.infrastructure.database.models import UserModel
 from app.infrastructure.repositories.sql_transaction_repo import SqlTransactionRepository
 from app.integrations.outlook.client import OutlookClient, OutlookMessage
 from app.services.outlook_ingestion_service import OutlookIngestionService
@@ -93,7 +94,7 @@ def _outlook_message(
 
 
 @pytest.mark.asyncio
-async def test_ingest_success_saves_transaction_and_logs(session: AsyncSession, test_user) -> None:
+async def test_ingest_success_saves_transaction_and_logs(session: AsyncSession, test_user: UserModel) -> None:
     """Ingesta exitosa: se guarda la transacción y se registra el log."""
     outlook_client = _FakeOutlookClient(
         [
@@ -167,7 +168,7 @@ async def test_ingest_duplicate_outlook_message_id_is_skipped(
 
 
 @pytest.mark.asyncio
-async def test_ingest_duplicate_content_hash_is_skipped(session: AsyncSession, test_user) -> None:
+async def test_ingest_duplicate_content_hash_is_skipped(session: AsyncSession, test_user: UserModel) -> None:
     """Mismo content_hash con message_id diferente se salta."""
     outlook_client = _FakeOutlookClient(
         [
@@ -202,7 +203,7 @@ async def test_ingest_duplicate_content_hash_is_skipped(session: AsyncSession, t
 
 
 @pytest.mark.asyncio
-async def test_ingest_unparseable_email_is_queued_for_llm(session: AsyncSession, test_user) -> None:
+async def test_ingest_unparseable_email_is_queued_for_llm(session: AsyncSession, test_user: UserModel) -> None:
     """Correo que no coincide con ningún parser se registra como queued (Sprint 4)."""
     outlook_client = _FakeOutlookClient(
         [
@@ -234,7 +235,7 @@ async def test_ingest_unparseable_email_is_queued_for_llm(session: AsyncSession,
 
 
 @pytest.mark.asyncio
-async def test_ingest_unauthorized_sender_is_rejected(session: AsyncSession, test_user) -> None:
+async def test_ingest_unauthorized_sender_is_rejected(session: AsyncSession, test_user: UserModel) -> None:
     """Remitente fuera de la lista de permitidos se rechaza y no se guarda."""
     outlook_client = _FakeOutlookClient(
         [
@@ -265,7 +266,7 @@ async def test_ingest_unauthorized_sender_is_rejected(session: AsyncSession, tes
 
 
 @pytest.mark.asyncio
-async def test_ingest_log_never_contains_email_body(session: AsyncSession, test_user) -> None:
+async def test_ingest_log_never_contains_email_body(session: AsyncSession, test_user: UserModel) -> None:
     """El registro de ingesta nunca almacena el cuerpo del correo."""
     from sqlalchemy import select
 
@@ -305,7 +306,7 @@ async def test_ingest_log_never_contains_email_body(session: AsyncSession, test_
 
 
 @pytest.mark.asyncio
-async def test_ingest_no_delta_token_syncs_nothing(session: AsyncSession, test_user) -> None:
+async def test_ingest_no_delta_token_syncs_nothing(session: AsyncSession, test_user: UserModel) -> None:
     """Sin since_delta_token no se sincronizan correos."""
     outlook_client = _FakeOutlookClient(
         [

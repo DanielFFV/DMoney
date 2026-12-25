@@ -1,7 +1,7 @@
 """
 Cliente de Microsoft Graph API para Outlook/Hotmail (sólo lectura).
 
-Ofrece sincronización incremental mediante consultas delta (``$delta``),
+Ofrece sincronización incremental mediante consultas delta (``delta``),
 obtención de un mensaje individual y renovación automática del access token
 mediante el refresh token de OAuth2.
 
@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -42,6 +42,9 @@ TOKEN_URL_TEMPLATE = "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/tok
 # Campos solicitados a Graph para reducir el tamaño de la respuesta.
 _MESSAGES_FIELDS = "id,subject,from,body,receivedDateTime,internetMessageId,authenticationResults"
 
+# Margen de seguridad para renovar el access token antes de que expire.
+_TOKEN_REFRESH_BUFFER_SECONDS = 60
+
 
 @dataclass(frozen=True)
 class OutlookMessage:
@@ -55,8 +58,8 @@ class OutlookMessage:
     """Asunto del mensaje, si lo tiene."""
     body: str
     """Cuerpo del mensaje en HTML."""
-    received_date_time: datetime
-    """Fecha y hora de recepción (UTC)."""
+    received_date_time: datetime | None
+    """Fecha y hora de recepción (UTC). Puede ser ``None`` si no se pudo parsear."""
     internet_message_id: str | None = None
     """Identificador de mensaje RFC 822 (Internet Message ID)."""
     authentication_results: str | None = None
@@ -101,6 +104,7 @@ class OutlookClient:
         """
         self._owns_http = http_client is None
         self._access_token: str | None = None
+        self._access_token_expires_at: datetime | None = None
         self._latest_delta_token: str | None = None
 
         self._client_id = client_id or settings.outlook_client_id
@@ -119,9 +123,6 @@ class OutlookClient:
                 raise ValueError("OUTLOOK_REFRESH_TOKEN no está configurado")
             self._refresh_token = self._resolve_refresh_token()
             self._http = self._build_http_client()
-        else:
-            # http_client es None y no se posee el HTTP client: no debería ocurrir.
-            raise ValueError("Se debe proporcionar un cliente HTTP o credenciales de configuración")
 
     # ------------------------------------------------------------------
     # API pública
@@ -135,7 +136,7 @@ class OutlookClient:
     async def sync_emails(self, since_delta_token: str | None = None) -> list[OutlookMessage]:
         """Sincroniza mensajes desde Microsoft Graph usando consultas delta.
 
-        Usa ``GET /me/messages/$delta`` con ``$deltatoken`` para obtener los
+        Usa ``GET /me/messages/delta`` con ``$deltatoken`` para obtener los
         cambios desde ``since_delta_token`` y sigue ``@odata.nextLink`` para
         paginar. Actualiza ``latest_delta_token`` con el valor más reciente
         observado (``@odata.deltaLink``) para que el llamador pueda persistirlo.
@@ -149,7 +150,7 @@ class OutlookClient:
             return []
 
         messages: list[OutlookMessage] = []
-        url = "/me/messages/$delta"
+        url = "/me/messages/delta"
         params: dict[str, Any] = {"$select": _MESSAGES_FIELDS}
         if since_delta_token:
             params["$deltatoken"] = since_delta_token
@@ -190,10 +191,15 @@ class OutlookClient:
     async def _ensure_access_token(self) -> None:
         """Obtiene (y cachea) un access token mediante el refresh token.
 
-        Si ya hay un access token en caché no hace nada. De lo contrario
-        llama a ``POST /oauth2/v2.0/token`` con ``grant_type=refresh_token``.
+        Si ya hay un access token en caché y no ha expirado no hace nada. De lo
+        contrario llama a ``POST /oauth2/v2.0/token`` con
+        ``grant_type=refresh_token``.
         """
-        if self._access_token:
+        now = datetime.now(UTC)
+        if (
+            self._access_token
+            and (self._access_token_expires_at is None or now < self._access_token_expires_at)
+        ):
             return
         if not self._client_id or not self._client_secret:
             raise ValueError("OUTLOOK_CLIENT_ID y OUTLOOK_CLIENT_SECRET deben estar configurados")
@@ -212,6 +218,14 @@ class OutlookClient:
         response.raise_for_status()
         token_data = response.json()
         self._access_token = token_data["access_token"]
+        # Rotación del refresh token: Graph puede devolver un refresh_token nuevo.
+        rotated_refresh_token = token_data.get("refresh_token")
+        if rotated_refresh_token:
+            self._refresh_token = rotated_refresh_token
+        expires_in = int(token_data.get("expires_in", 3600) or 3600)
+        self._access_token_expires_at = now + timedelta(seconds=expires_in) - timedelta(
+            seconds=_TOKEN_REFRESH_BUFFER_SECONDS
+        )
 
     # ------------------------------------------------------------------
     # Helpers internos
@@ -226,11 +240,31 @@ class OutlookClient:
     ) -> httpx.Response:
         """Efectúa una petición a Graph añadiendo el encabezado de autorización.
 
-        ``url`` es una ruta relativa (p. ej. ``/me/messages/$delta``) que se
+        ``url`` es una ruta relativa (p. ej. ``/me/messages/delta``) que se
         resuelve contra ``GRAPH_BASE_URL``. Los ``nextLink`` devueltos por
         Graph son URLs absolutas y se usan tal cual.
+
+        Si Graph responde ``401`` (access token expirado), se renueva el token y
+        se reintenta la petición una vez.
         """
         await self._ensure_access_token()
+        response = await self._send_graph_request(method, url, params, data)
+        if response.status_code == 401:
+            # El access token expiró: forzar renovación y reintentar una vez.
+            self._access_token = None
+            self._access_token_expires_at = None
+            await self._ensure_access_token()
+            response = await self._send_graph_request(method, url, params, data)
+        return response
+
+    async def _send_graph_request(
+        self,
+        method: str,
+        url: str,
+        params: dict[str, Any] | None = None,
+        data: dict[str, Any] | None = None,
+    ) -> httpx.Response:
+        """Envía la petición HTTP a Graph con el access token actual."""
         if url.startswith("http://") or url.startswith("https://"):
             full_url = url
         else:
@@ -277,9 +311,7 @@ def _parse_outlook_message(resource: dict[str, Any]) -> OutlookMessage:
     sender = str(email_address.get("address", "") or "")
 
     received_raw = resource.get("receivedDateTime")
-    received_date_time = (
-        _parse_outlook_date(received_raw) if received_raw else datetime.min.replace(tzinfo=UTC)
-    )
+    received_date_time = _parse_outlook_date(received_raw) if received_raw else None
 
     body_field = resource.get("body", {}) or {}
     body_content = str(body_field.get("content", "") or "")
@@ -295,12 +327,17 @@ def _parse_outlook_message(resource: dict[str, Any]) -> OutlookMessage:
     )
 
 
-def _parse_outlook_date(value: str) -> datetime:
-    """Convierte una fecha ISO 8601 de Graph (p. ej. ``...Z``) a datetime UTC."""
+def _parse_outlook_date(value: str) -> datetime | None:
+    """Convierte una fecha ISO 8601 de Graph (p. ej. ``...Z``) a datetime UTC.
+
+    Devuelve ``None`` si el valor no se puede parsear, para que el llamador
+    decida cómo manejar la entrada inválida en lugar de usar una fecha por
+    defecto silenciosa.
+    """
     try:
         return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(UTC)
     except (ValueError, TypeError):
-        return datetime.min.replace(tzinfo=UTC)
+        return None
 
 
 def _decrypt_token(encrypted: str, key: str) -> str:
