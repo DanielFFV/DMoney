@@ -16,6 +16,12 @@ El historial de sincronización (el ``historyId`` más reciente observado) se
 expone a través de ``latest_history_id`` para que el llamador lo persista,
 por ejemplo en ``email_ingestion_log``, y lo use como ``since_history_id`` en
 la siguiente sincronización incremental.
+
+Nota importante: la persistencia real de ``latest_history_id`` (por ejemplo,
+en una tabla ``email_ingestion_log``) queda fuera de este cliente y es
+responsabilidad del llamador. El modelo/servicio ``email_ingestion_log`` se
+implementará en la Tarea 3.5; hasta entonces, este cliente solo expone
+``latest_history_id`` como propiedad de solo lectura.
 """
 
 from __future__ import annotations
@@ -26,7 +32,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import (  # type: ignore[import-untyped]
@@ -79,6 +85,12 @@ class GmailClient:
             service: recurso de la API de Gmail ya inicializado. Si se omite,
                 se construye a partir de la configuración (``settings``). Se
                 inyecta principalmente para pruebas.
+
+        Nota: cuando no se inyecta un ``service``, la construcción llama a
+        ``credentials.refresh()`` para obtener el access token. Si la
+        renovación falla (credenciales inválidas, falta de red, etc.), el
+        constructor propaga la excepción. Para pruebas, inyecta un ``service``
+        falso para evitar la llamada de red.
         """
         self._service = service if service is not None else self._build_service()
         self._latest_history_id: str | None = None
@@ -139,6 +151,11 @@ class GmailClient:
         ``since_history_id`` y devuelve los mensajes afectados. Actualiza
         ``latest_history_id`` con el valor más reciente observado para que el
         llamador pueda persistirlo (p. ej. en ``email_ingestion_log``).
+
+        Nota: la persistencia de ``latest_history_id`` es responsabilidad del
+        llamador y se implementará en la Tarea 3.5 (servicio de ingesta de
+        correo con modelo ``email_ingestion_log``). Este cliente solo expone el
+        valor a través de la propiedad ``latest_history_id``.
 
         Args:
             since_history_id: ``historyId`` a partir del cual sincronizar. Si
@@ -240,16 +257,11 @@ class GmailClient:
             message_id = msg.get("id")
             if not message_id:
                 continue
-            try:
-                full = (
-                    self._service.users()
-                    .messages()
-                    .get(userId="me", id=message_id, format="full")
-                    .execute()
-                )
-                messages.append(_parse_message(full, entry_id))
-            except Exception:  # un fallo de un mensaje no detiene la sincronía
+            full = self._fetch_message(message_id)
+            if full is None:
                 logger.warning("No se pudo obtener el mensaje %s", message_id)
+                continue
+            messages.append(_parse_message(full, entry_id))
         return messages
 
     def _entry_from_history(self, entry: dict[str, Any]) -> HistoryEntry:
@@ -259,17 +271,29 @@ class GmailClient:
             message_id = msg.get("id")
             if not message_id:
                 continue
-            try:
-                full = (
-                    self._service.users()
-                    .messages()
-                    .get(userId="me", id=message_id, format="full")
-                    .execute()
-                )
-                messages.append(_parse_message(full, entry_id))
-            except Exception:  # idem: un fallo de un mensaje no detiene la sincronía
+            full = self._fetch_message(message_id)
+            if full is None:
                 logger.warning("No se pudo obtener el mensaje %s", message_id)
+                continue
+            messages.append(_parse_message(full, entry_id))
         return HistoryEntry(history_id=entry_id, messages=messages)
+
+    def _fetch_message(self, message_id: str) -> dict[str, Any] | None:
+        """Obtiene un mensaje completo de Gmail por su ID.
+
+        Devuelve ``None`` si el mensaje no se pudo obtener (p. ej. 404),
+        para que un mensaje fallido no detenga la sincronización.
+        """
+        try:
+            result: dict[str, Any] = (
+                self._service.users()
+                .messages()
+                .get(userId="me", id=message_id, format="full")
+                .execute()
+            )
+            return result
+        except Exception:
+            return None
 
 
 def _parse_message(resource: dict[str, Any], history_id: str = "") -> GmailMessage:
@@ -316,19 +340,50 @@ def _epoch_to_datetime(value: str | int | None) -> datetime:
 
 
 def _extract_body_text(resource: dict[str, Any]) -> str | None:
-    """Extrae el cuerpo de texto plano de un mensaje de Gmail."""
+    """Extrae el cuerpo de texto de un mensaje de Gmail.
+
+    Prefiere ``text/plain`` sobre ``text/html`` y recorre partes multipart
+    anidadas. Ignora adjuntos que no tengan ``body.data`` (solo tienen
+    ``attachmentId``, que requeriría una llamada aparte a la API).
+    """
     payload = resource.get("payload", {})
     if not isinstance(payload, dict):
         return None
-    body = payload.get("body", {})
+
+    candidates: list[tuple[str, str]] = []
+    _collect_body_parts(payload, candidates)
+
+    # Preferir texto plano; si no hay, usar HTML como fallback.
+    for mime_type in ("text/plain", "text/html"):
+        for ct, data in candidates:
+            if ct == mime_type:
+                return data
+    return None
+
+
+def _collect_body_parts(part: dict[str, Any], out: list[tuple[str, str]]) -> None:
+    """Recorre recursivamente las partes MIME recolectando (mime_type, texto)."""
+    if not isinstance(part, dict):
+        return
+    mime_type = str(part.get("mimeType", "") or "text/plain")
+    body = part.get("body", {}) if isinstance(part.get("body"), dict) else {}
+
+    # Las partes con attachmentId no llevan los datos inline; se ignoran.
+    if "attachmentId" in body:
+        return
+
     data = body.get("data")
     if data:
-        return _decode_base64url(data)
-    for part in payload.get("parts", []) or []:
-        part_data = part.get("body", {}).get("data")
-        if part_data:
-            return _decode_base64url(part_data)
-    return None
+        try:
+            decoded = _decode_base64url(data)
+        except Exception:
+            logger.debug("No se pudo decodificar el cuerpo de la parte MIME %s", mime_type)
+        else:
+            out.append((mime_type, decoded))
+
+    # Recorrer partes anidadas (multipart).
+    for sub in part.get("parts", []) or []:
+        _collect_body_parts(sub, out)
 
 
 def _decode_base64url(data: str) -> str:
@@ -338,6 +393,20 @@ def _decode_base64url(data: str) -> str:
 
 
 def _decrypt_token(encrypted: str, key: str) -> str:
-    """Descifra un token cifrado con Fernet."""
-    fernet = Fernet(key.encode("utf-8"))
-    return fernet.decrypt(encrypted.encode("utf-8")).decode("utf-8")
+    """Descifra un token cifrado con Fernet.
+
+    Lanza ``ValueError`` con un mensaje claro si la clave es inválida o el
+    token no se puede descifrar (p. ej. clave equivocada o token corrupto).
+    """
+    try:
+        fernet = Fernet(key.encode("utf-8"))
+        return fernet.decrypt(encrypted.encode("utf-8")).decode("utf-8")
+    except InvalidToken as exc:
+        raise ValueError(
+            "No se pudo descifrar GMAIL_REFRESH_TOKEN: la clave de cifrado "
+            "no coincide o el token está corrupto."
+        ) from exc
+    except (ValueError, TypeError) as exc:
+        raise ValueError(
+            "No se pudo descifrar GMAIL_REFRESH_TOKEN: clave de cifrado inválida."
+        ) from exc

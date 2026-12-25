@@ -36,6 +36,14 @@ class _FakeRequest:
         return self._response
 
 
+class HttpErrorMock(Exception):
+    """Simula googleapiclient.errors.HttpError (p. ej. 404 de Gmail)."""
+
+    def __init__(self, message_id: str) -> None:
+        self.message_id = message_id
+        super().__init__(f"GET https://gmail.googleapis.com/.../messages/{message_id}: 404 Not Found")
+
+
 class _FakeHistoryResource:
     """Simula users().history() con soporte de paginación."""
 
@@ -59,7 +67,11 @@ class _FakeMessagesResource:
     def get(self, **kwargs: object) -> _FakeRequest:
         self.calls.append(kwargs)
         message_id = kwargs.get("id")
-        return _FakeRequest(self._messages.get(message_id, {"id": message_id}))
+        if message_id not in self._messages:
+            # Simula el comportamiento real de Gmail: HttpError 404 para ID
+            # inexistente.
+            raise HttpErrorMock(message_id)
+        return _FakeRequest(self._messages[message_id])
 
 
 class _FakeUsersResource:
@@ -241,14 +253,13 @@ def test_get_message_returns_parsed_message():
     assert service.users_resource._messages.calls[0]["id"] == "msg1"
 
 
-def test_get_message_unknown_id_returns_message_with_given_id():
-    """get_message no falla si el ID no existe en el servicio falso."""
+def test_get_message_unknown_id_raises():
+    """get_message propaga el error de Gmail (p. ej. HttpError 404) para ID inexistente."""
     service = FakeGmailService([], {})
     client = GmailClient(service=service)
 
-    msg = client.get_message("inexistente")
-
-    assert msg.message_id == "inexistente"
+    with pytest.raises(HttpErrorMock, match="inexistente"):
+        client.get_message("inexistente")
 
 
 # ---------------------------------------------------------------------------
