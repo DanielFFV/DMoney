@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     # Gmail API
     google_client_id: str | None = Field(default=None, validation_alias="GOOGLE_CLIENT_ID")
     google_client_secret: str | None = Field(default=None, validation_alias="GOOGLE_CLIENT_SECRET")
+    gmail_refresh_token: str | None = Field(default=None, validation_alias="GMAIL_REFRESH_TOKEN")
     google_redirect_uri: str = Field(
         default="http://localhost:8000/api/v1/integrations/gmail/callback",
         validation_alias="GOOGLE_REDIRECT_URI"
