@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import base64
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -65,6 +65,7 @@ class GmailMessage:
     received_at: datetime
     history_id: str
     body_text: str | None = None
+    headers: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -312,6 +313,7 @@ def _parse_message(resource: dict[str, Any], history_id: str = "") -> GmailMessa
         received_at=received_at,
         history_id=history_id or str(resource.get("historyId", "")),
         body_text=_extract_body_text(resource),
+        headers=headers,
     )
 
 
