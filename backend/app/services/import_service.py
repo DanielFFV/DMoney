@@ -179,16 +179,19 @@ class ImportService:
             raise FileNotFoundError(f"Archivo no encontrado: {file_path}")
 
         xl = pd.ExcelFile(path)
-        summary = {"incomes": 0, "expenses": 0, "skipped": 0, "records_imported": 0}
-        seen_hashes: set[str] = set()
+        try:
+            summary = {"incomes": 0, "expenses": 0, "skipped": 0, "records_imported": 0}
+            seen_hashes: set[str] = set()
 
-        for sheet_name in xl.sheet_names:
-            await self._process_sheet(
-                sheet_name, xl, user_id, seen_hashes, summary
-            )
+            for sheet_name in xl.sheet_names:
+                await self._process_sheet(
+                    sheet_name, xl, user_id, seen_hashes, summary
+                )
 
-        summary["records_imported"] = summary["incomes"] + summary["expenses"]
-        return summary
+            summary["records_imported"] = summary["incomes"] + summary["expenses"]
+            return summary
+        finally:
+            xl.close()
 
     async def _process_sheet(
         self,

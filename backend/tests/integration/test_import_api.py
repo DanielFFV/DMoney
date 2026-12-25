@@ -53,7 +53,7 @@ async def test_import_excel(client: AsyncClient, auth_headers, tmp_path):
 
     with open(file_path, "rb") as f:
         response = await client.post(
-            "/api/v1/import/",
+            "/api/v1/import",
             files={
                 "file": (
                     "import.xlsx",
@@ -96,7 +96,7 @@ async def test_import_excel_skips_duplicate_rows(client: AsyncClient, auth_heade
 
     with open(file_path, "rb") as f:
         response = await client.post(
-            "/api/v1/import/",
+            "/api/v1/import",
             files={
                 "file": (
                     "import.xlsx",
@@ -133,7 +133,7 @@ async def test_import_excel_missing_auth(client: AsyncClient, tmp_path):
 
     with open(file_path, "rb") as f:
         response = await client.post(
-            "/api/v1/import/",
+            "/api/v1/import",
             files={
                 "file": (
                     "import.xlsx",
@@ -177,7 +177,7 @@ async def test_import_excel_bad_amounts_are_skipped(client: AsyncClient, auth_he
 
     with open(file_path, "rb") as f:
         response = await client.post(
-            "/api/v1/import/",
+            "/api/v1/import",
             files={
                 "file": (
                     "import.xlsx",
@@ -213,7 +213,7 @@ async def test_import_excel_unknown_sheet_is_skipped(client: AsyncClient, auth_h
 
     with open(file_path, "rb") as f:
         response = await client.post(
-            "/api/v1/import/",
+            "/api/v1/import",
             files={
                 "file": (
                     "import.xlsx",
@@ -246,7 +246,7 @@ async def test_import_excel_missing_required_columns(client: AsyncClient, auth_h
 
     with open(file_path, "rb") as f:
         response = await client.post(
-            "/api/v1/import/",
+            "/api/v1/import",
             files={
                 "file": (
                     "import.xlsx",
