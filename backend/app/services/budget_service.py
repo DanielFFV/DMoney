@@ -93,3 +93,19 @@ class BudgetService:
     ) -> int:
         """Get total allocated budget for a period."""
         return await self._repo.get_total_allocated(user_id, period_start, period_end)
+
+    def budget_alert_status(self, budget: Budget) -> str | None:
+        """Return the alert status for a budget.
+
+        Returns ``"EXCEEDED"`` when spent is at or above 100% of the limit,
+        ``"WARNING"`` when spent is at or above the budget's alert threshold
+        (default 80%), and ``None`` when the budget is within its limit.
+        """
+        if budget.allocated_amount <= 0:
+            return None
+        percentage = budget.spent_amount / budget.allocated_amount * 100
+        if percentage >= 100:
+            return "EXCEEDED"
+        if percentage >= budget.alert_threshold_pct:
+            return "WARNING"
+        return None

@@ -137,6 +137,37 @@ class Budget:
     updated_at: datetime
 
 
+@dataclass(frozen=True)
+class Alert:
+    """Domain model for a budget/purchase alert.
+
+    Produced by the alert service to notify the user about budget
+    consumption milestones (80% warning, 100% exceeded), high single
+    purchases and high installment interest.
+    """
+
+    kind: str
+    """Alert category: 'budget', 'high_purchase' or 'installment_interest'."""
+
+    status: str
+    """Severity: 'WARNING' or 'EXCEEDED'."""
+
+    category: Optional[str]
+    """Category or debt name the alert refers to, when applicable."""
+
+    message: str
+    """Human readable alert message."""
+
+    amount: int
+    """Amount involved in the alert, in COP (integer)."""
+
+    limit: Optional[int]
+    """Threshold/limit compared against, in COP, when applicable."""
+
+    percentage: Optional[float]
+    """Percentage involved in the alert, when applicable."""
+
+
 @dataclass
 class Payslip:
     """Domain model for payslip."""
