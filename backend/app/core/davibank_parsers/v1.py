@@ -15,8 +15,8 @@ mediante expresiones regulares. Nunca usa LLM.
 from __future__ import annotations
 
 import re
-from datetime import UTC, datetime
 
+from app.core.davibank_parsers._common import _build_raw, _parse_cuotas, _parse_fecha, _parse_monto
 from app.domain.models.transaction import TransactionRaw
 
 _COMERCIO_RE = re.compile(
@@ -28,8 +28,6 @@ _FECHA_RE = re.compile(
     r"(?P<hora>\d{1,2}):(?P<min>\d{2})",
     re.IGNORECASE,
 )
-_MONTO_RE = re.compile(r"\$\s*(?P<monto>\d{1,3}(?:\.\d{3})*)", re.IGNORECASE)
-_CUOTAS_RE = re.compile(r"cuotas:\s*(?P<cuotas>\d+)", re.IGNORECASE)
 
 
 def parse_v1(text: str) -> TransactionRaw | None:
@@ -39,39 +37,15 @@ def parse_v1(text: str) -> TransactionRaw | None:
     o valor) o el monto no es positivo.
     """
     m_c = _COMERCIO_RE.search(text)
-    m_f = _FECHA_RE.search(text)
-    m_m = _MONTO_RE.search(text)
-    if not m_c or not m_f or not m_m:
+    fecha_hora = _parse_fecha(text, _FECHA_RE)
+    monto_cop = _parse_monto(text)
+    if not m_c or fecha_hora is None or monto_cop is None:
         return None
 
     comercio = m_c.group("comercio").strip()
     if not comercio:
         return None
 
-    try:
-        fecha_hora = datetime(
-            year=int(m_f.group("anio")),
-            month=int(m_f.group("mes")),
-            day=int(m_f.group("dia")),
-            hour=int(m_f.group("hora")),
-            minute=int(m_f.group("min")),
-            tzinfo=UTC,
-        )
-    except ValueError:
-        return None
+    cuotas = _parse_cuotas(text)
 
-    monto_cop = int(m_m.group("monto").replace(".", ""))
-    if monto_cop <= 0:
-        return None
-
-    m_q = _CUOTAS_RE.search(text)
-    cuotas = int(m_q.group("cuotas")) if m_q else None
-
-    return TransactionRaw(
-        comercio=comercio,
-        monto_cop=monto_cop,
-        fecha_hora=fecha_hora,
-        cuotas=cuotas,
-        gmail_message_id="",
-        content_hash="",
-    )
+    return _build_raw(comercio, monto_cop, fecha_hora, cuotas)
