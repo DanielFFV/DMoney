@@ -38,7 +38,7 @@ def _message(sender: str, headers: dict[str, str] | None = None) -> GmailMessage
 # ---------------------------------------------------------------------------
 
 
-def test_verification_result_fields():
+def test_verification_result_fields() -> None:
     """VerificationResult expone los cinco campos esperados como booleanos."""
     result = VerificationResult(
         sender_allowed=True,
@@ -59,7 +59,7 @@ def test_verification_result_fields():
 # ---------------------------------------------------------------------------
 
 
-def test_rejects_sender_not_in_list():
+def test_rejects_sender_not_in_list() -> None:
     """Un remitente fuera de la lista de permitidos no se verifica aunque pase auth."""
     msg = _message("fake@bank.com", {"authentication-results": "spf=pass"})
     result = verify_sender(msg, _ALLOWED)
@@ -68,7 +68,7 @@ def test_rejects_sender_not_in_list():
     assert not result.sender_allowed
 
 
-def test_sender_in_list_is_allowed():
+def test_sender_in_list_is_allowed() -> None:
     """Un remitente en la lista de permitidos se marca como permitido."""
     msg = _message("alertas@davibank.com", {"authentication-results": "spf=pass"})
     result = verify_sender(msg, _ALLOWED)
@@ -81,7 +81,7 @@ def test_sender_in_list_is_allowed():
 # ---------------------------------------------------------------------------
 
 
-def test_spf_pass_makes_overall_pass():
+def test_spf_pass_makes_overall_pass() -> None:
     """SPF=pass con remitente permitido da overall_pass=True."""
     msg = _message("alertas@davibank.com", {"authentication-results": "spf=pass"})
     result = verify_sender(msg, _ALLOWED)
@@ -90,7 +90,7 @@ def test_spf_pass_makes_overall_pass():
     assert result.overall_pass is True
 
 
-def test_spf_fail_makes_overall_fail():
+def test_spf_fail_makes_overall_fail() -> None:
     """SPF=fail sin otros mecanismos que pasen da overall_pass=False."""
     msg = _message("alertas@davibank.com", {"authentication-results": "spf=fail"})
     result = verify_sender(msg, _ALLOWED)
@@ -99,7 +99,7 @@ def test_spf_fail_makes_overall_fail():
     assert result.overall_pass is False
 
 
-def test_dkim_pass_makes_overall_pass():
+def test_dkim_pass_makes_overall_pass() -> None:
     """DKIM=pass solo basta para overall_pass=True."""
     msg = _message("alertas@davibank.com", {"authentication-results": "dkim=pass"})
     result = verify_sender(msg, _ALLOWED)
@@ -108,7 +108,7 @@ def test_dkim_pass_makes_overall_pass():
     assert result.overall_pass is True
 
 
-def test_dmarc_pass_makes_overall_pass():
+def test_dmarc_pass_makes_overall_pass() -> None:
     """DMARC=pass solo basta para overall_pass=True."""
     msg = _message("alertas@davibank.com", {"authentication-results": "dmarc=pass"})
     result = verify_sender(msg, _ALLOWED)
@@ -117,7 +117,7 @@ def test_dmarc_pass_makes_overall_pass():
     assert result.overall_pass is True
 
 
-def test_all_mechanisms_fail_makes_overall_fail():
+def test_all_mechanisms_fail_makes_overall_fail() -> None:
     """Ningún mecanismo pasa -> overall_pass=False aunque el remitente esté permitido."""
     msg = _message(
         "alertas@davibank.com",
@@ -131,7 +131,7 @@ def test_all_mechanisms_fail_makes_overall_fail():
     assert result.overall_pass is False
 
 
-def test_not_allowed_sender_fails_even_when_auth_passes():
+def test_not_allowed_sender_fails_even_when_auth_passes() -> None:
     """Remitente no permitido falla aunque SPF/DKIM/DMARC pasen."""
     msg = _message(
         "otro@banco.com",
@@ -146,7 +146,7 @@ def test_not_allowed_sender_fails_even_when_auth_passes():
     assert not result.overall_pass
 
 
-def test_missing_authentication_results_header():
+def test_missing_authentication_results_header() -> None:
     """Sin encabezado Authentication-Results todos los mecanismos fallan."""
     msg = _message("alertas@davibank.com", {})
     result = verify_sender(msg, _ALLOWED)
@@ -157,7 +157,7 @@ def test_missing_authentication_results_header():
     assert result.overall_pass is False
 
 
-def test_gmail_style_auth_results_header():
+def test_gmail_style_auth_results_header() -> None:
     """Encabezado completo al estilo Gmail con comentarios entre paréntesis."""
     msg = _message(
         "alertas@davibank.com",
@@ -179,7 +179,7 @@ def test_gmail_style_auth_results_header():
     assert result.overall_pass is True
 
 
-def test_auth_results_case_insensitive():
+def test_auth_results_case_insensitive() -> None:
     """Los valores de mecanismos se comparan sin distinguir mayúsculas."""
     msg = _message(
         "alertas@davibank.com",
@@ -193,7 +193,7 @@ def test_auth_results_case_insensitive():
     assert result.overall_pass is True
 
 
-def test_softfail_and_neutral_do_not_count_as_pass():
+def test_softfail_and_neutral_do_not_count_as_pass() -> None:
     """softfail y neutral no se tratan como pass."""
     msg = _message(
         "alertas@davibank.com",
