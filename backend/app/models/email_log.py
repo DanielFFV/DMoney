@@ -1,7 +1,6 @@
 """Email Ingestion Log model - Log de ingesta de correos Gmail."""
 
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import (
     DateTime,
@@ -24,38 +23,40 @@ class EmailIngestionLog(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     # Identificadores de Gmail
     gmail_message_id: Mapped[str] = mapped_column(String(255), nullable=False)
-    gmail_thread_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    history_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    gmail_thread_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    history_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Identificador de Outlook/Hotmail (Microsoft Graph) cuando el proveedor es outlook.
+    outlook_message_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     # Remitente
     sender: Mapped[str] = mapped_column(String(255), nullable=False)
     sender_domain: Mapped[str] = mapped_column(String(100), nullable=False)
     # Validación SPF/DKIM/DMARC
-    spf_pass: Mapped[Optional[bool]] = mapped_column(nullable=True)
-    dkim_pass: Mapped[Optional[bool]] = mapped_column(nullable=True)
-    dmarc_pass: Mapped[Optional[bool]] = mapped_column(nullable=True)
-    spf_dkim_dmarc_pass: Mapped[Optional[bool]] = mapped_column(nullable=True)
+    spf_pass: Mapped[bool | None] = mapped_column(nullable=True)
+    dkim_pass: Mapped[bool | None] = mapped_column(nullable=True)
+    dmarc_pass: Mapped[bool | None] = mapped_column(nullable=True)
+    spf_dkim_dmarc_pass: Mapped[bool | None] = mapped_column(nullable=True)
     # Procesamiento
     parser_version: Mapped[str] = mapped_column(String(20), default="v1", nullable=False)
     llm_used: Mapped[bool] = mapped_column(default=False, nullable=False)
-    llm_model: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    llm_tokens_used: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    llm_model: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    llm_tokens_used: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Resultado
     validation_result: Mapped[str] = mapped_column(
         String(20), nullable=False
     )  # success, failed, queued, needs_review
-    review_queue_id: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    error_message: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    review_queue_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Entidad creada
-    created_entity_type: Mapped[Optional[str]] = mapped_column(
+    created_entity_type: Mapped[str | None] = mapped_column(
         String(30), nullable=True
     )  # income, expense, debt, investment, payslip, bill
-    created_entity_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    created_entity_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Metadatos
     received_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )
-    processed_at: Mapped[Optional[datetime]] = mapped_column(
+    processed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(

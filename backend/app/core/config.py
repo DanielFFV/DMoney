@@ -55,6 +55,24 @@ class Settings(BaseSettings):
     # Gmail token encryption
     gmail_token_encryption_key: str | None = Field(default=None, validation_alias="GMAIL_TOKEN_ENCRYPTION_KEY")
 
+    # Microsoft Graph / Outlook
+    outlook_client_id: str | None = Field(default=None, validation_alias="OUTLOOK_CLIENT_ID")
+    outlook_client_secret: str | None = Field(
+        default=None, validation_alias="OUTLOOK_CLIENT_SECRET"
+    )
+    outlook_refresh_token: str | None = Field(
+        default=None, validation_alias="OUTLOOK_REFRESH_TOKEN"
+    )
+    outlook_tenant_id: str = Field(default="common", validation_alias="OUTLOOK_TENANT_ID")
+    outlook_senders: str = Field(default="", validation_alias="OUTLOOK_SENDERS")
+    outlook_token_encryption_key: str | None = Field(
+        default=None, validation_alias="OUTLOOK_TOKEN_ENCRYPTION_KEY"
+    )
+
+    @property
+    def outlook_senders_list(self) -> list[str]:
+        return [s.strip() for s in self.outlook_senders.split(",") if s.strip()]
+
     # LLM
     llm_provider: str = Field(default="openai", validation_alias="LLM_PROVIDER")
     llm_api_key: str | None = Field(default=None, validation_alias="LLM_API_KEY")
