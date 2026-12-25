@@ -11,6 +11,7 @@ Toda categoría devuelta pertenece a la lista cerrada ``EXPENSE_CATEGORIES``.
 
 from __future__ import annotations
 
+from app.core.constants import EXPENSE_CATEGORIES
 from app.domain.models.transaction import TransactionRaw
 
 __all__ = [
@@ -20,22 +21,6 @@ __all__ = [
     "classify_transaction",
     "record_user_correction",
 ]
-
-# Lista cerrada de categorías válidas (tablas de categorías, Task 0.3).
-# Ninguna clasificación puede devolver una categoría fuera de este conjunto.
-EXPENSE_CATEGORIES: frozenset[str] = frozenset(
-    {
-        "Alimentación",
-        "Transporte",
-        "Vivienda",
-        "Salud",
-        "Ocio",
-        "Servicios",
-        "Ropa",
-        "Educación",
-        "Otros",
-    }
-)
 
 _CATEGORY_DEFAULT = "Otros"
 
@@ -112,6 +97,12 @@ class ClassifierService:
 
 
 # Instancia por defecto que expone el contracto de módulo del spec.
+#
+# CAVEAT: _default_service es estado mutable a nivel de módulo. record_user_correction
+# lo muta en el lugar, por lo que todas las llamadas a classify_transaction /
+# record_user_correction comparten la misma instancia y sus correcciones persisten
+# entre llamadas (y entre pruebas). Para aislamiento, instancie ClassifierService
+# directamente con sus propias correcciones en lugar de usar las funciones de módulo.
 _default_service = ClassifierService()
 
 

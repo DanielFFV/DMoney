@@ -74,6 +74,13 @@ class TestClassifierService:
         category = service.classify_transaction(_raw("FARMACIA SALUD CENTRO"), user_id=1)
         assert category == "Salud"
 
+    def test_closed_list_fallback_no_rule(self):
+        # Comercio sin regla ni corrección pero con token de categoría: lista cerrada.
+        # "CENTRO SALUD" no está en MERCHANT_RULES; contiene "SALUD" → "Salud".
+        service = ClassifierService()
+        category = service.classify_transaction(_raw("CENTRO SALUD"), user_id=1)
+        assert category == "Salud"
+
     def test_all_rule_categories_belong_to_closed_list(self):
         # Toda categoría devuelta por una regla debe estar en EXPENSE_CATEGORIES.
         for category in MERCHANT_RULES.values():
