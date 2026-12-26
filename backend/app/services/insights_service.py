@@ -128,14 +128,11 @@ class InsightsService:
         devuelve su respuesta.  Si no hay cliente LLM, genera un resumen
         determinista basado en reglas.
         """
-        _ = _period_bounds(year, month)
-
         # Datos de cierre mensual (Task 5.2).
         close: MonthClose | None = await self._month_close_repo.get_monthly(user_id, year, month)
 
         total_income = close.total_income if close else 0
         total_expenses = close.total_expenses if close else 0
-        net_savings = close.net_savings if close else (total_income - total_expenses)
 
         # Si no hay cierre, calcular totales desde los repositorios.
         if close is None:
@@ -144,7 +141,9 @@ class InsightsService:
                 total_income = sum(inc.amount for inc in incomes)
             expenses = await self._expense_repo.get_monthly(user_id, year, month)
             total_expenses = sum(exp.amount for exp in expenses)
-            net_savings = total_income - total_expenses
+
+        # Ahorro neto computado una vez, tras tener totales finales.
+        net_savings = total_income - total_expenses
 
         # Gastos e ingresos por categoría para el mes actual.
         expenses = await self._expense_repo.get_monthly(user_id, year, month)
