@@ -103,9 +103,13 @@ class BudgetService:
         """
         if budget.allocated_amount <= 0:
             return None
-        percentage = budget.spent_amount / budget.allocated_amount * 100
-        if percentage >= 100:
+        spent = budget.spent_amount
+        allocated = budget.allocated_amount
+        # Integer cross-multiplication avoids float division precision issues
+        # at exact thresholds (e.g. 23/20 vs 115 -> 114.9999... < 115).
+        # `percentage` is a display-only field computed in alert_service.py.
+        if spent * 100 >= allocated * 100:
             return "EXCEEDED"
-        if percentage >= budget.alert_threshold_pct:
+        if spent * 100 >= allocated * budget.alert_threshold_pct:
             return "WARNING"
         return None
