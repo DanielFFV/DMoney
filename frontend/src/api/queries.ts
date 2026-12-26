@@ -19,11 +19,27 @@ async function get<TData>(url: string): Promise<TData> {
   return res.data;
 }
 
+/** Builds a URL with query string from optional params. */
+function withQuery(
+  base: string,
+  params?: Record<string, string | number>,
+): string {
+  if (!params) return base;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null) {
+      search.set(key, String(value));
+    }
+  }
+  const qs = search.toString();
+  return qs ? `${base}?${qs}` : base;
+}
+
 /** Ingresos del mes (year y month requeridos). */
 export function useIncomes(opts?: { year?: number; month?: number }) {
   return useQuery({
     queryKey: ["incomes", opts],
-    queryFn: async () => get<unknown[]>(INCOMES),
+    queryFn: async () => get<unknown[]>(withQuery(`${INCOMES}/monthly`, opts)),
   });
 }
 
@@ -31,62 +47,64 @@ export function useIncomes(opts?: { year?: number; month?: number }) {
 export function useExpenses(opts?: { year?: number; month?: number }) {
   return useQuery({
     queryKey: ["expenses", opts],
-    queryFn: async () => get<unknown[]>(EXPENSES),
+    queryFn: async () => get<unknown[]>(withQuery(`${EXPENSES}/monthly`, opts)),
   });
 }
 
-/** Deudas del usuario. */
+/** Deudas activas del usuario. */
 export function useDebts() {
   return useQuery({
-    queryKey: ["debts"],
-    queryFn: async () => get<unknown[]>(DEBTS),
+    queryKey: ["debts", "active"],
+    queryFn: async () => get<unknown[]>(`${DEBTS}/active`),
   });
 }
 
-/** Inversiones del usuario. */
+/** Inversiones activas del usuario. */
 export function useInvestments() {
   return useQuery({
-    queryKey: ["investments"],
-    queryFn: async () => get<unknown[]>(INVESTMENTS),
+    queryKey: ["investments", "active"],
+    queryFn: async () => get<unknown[]>(`${INVESTMENTS}/active`),
   });
 }
 
-/** Presupuestos del usuario. */
-export function useBudgets() {
+/** Presupuestos de un mes. */
+export function useBudgets(opts?: { year?: number; month?: number }) {
   return useQuery({
-    queryKey: ["budgets"],
-    queryFn: async () => get<unknown[]>(BUDGETS),
+    queryKey: ["budgets", opts],
+    queryFn: async () => get<unknown[]>(withQuery(`${BUDGETS}/monthly`, opts)),
   });
 }
 
-/** Nóminas del usuario. */
-export function usePayslips() {
+/** Nóminas de un mes. */
+export function usePayslips(opts?: { year?: number; month?: number }) {
   return useQuery({
-    queryKey: ["payslips"],
-    queryFn: async () => get<unknown[]>(PAYSLIPS),
+    queryKey: ["payslips", opts],
+    queryFn: async () => get<unknown[]>(withQuery(`${PAYSLIPS}/monthly`, opts)),
   });
 }
 
-/** Facturas del usuario. */
-export function useBills() {
+/** Facturas próximas a vencer. */
+export function useBills(opts?: { days?: number }) {
   return useQuery({
-    queryKey: ["bills"],
-    queryFn: async () => get<unknown[]>(BILLS),
+    queryKey: ["bills", "upcoming", opts],
+    queryFn: async () => get<unknown[]>(withQuery(`${BILLS}/upcoming`, opts)),
   });
 }
 
-/** Flujo de caja. */
-export function useCashFlow() {
+/** Flujo de caja de un mes. */
+export function useCashFlow(opts?: { year?: number; month?: number }) {
   return useQuery({
-    queryKey: ["cashFlow"],
-    queryFn: async () => get<unknown[]>(CASH_FLOW),
+    queryKey: ["cashFlow", opts],
+    queryFn: async () =>
+      get<unknown[]>(withQuery(`${CASH_FLOW}/monthly`, opts)),
   });
 }
 
-/** Cierre de mes. */
-export function useMonthClose() {
+/** Cierre de mes (devuelve un solo objeto o null). */
+export function useMonthClose(opts?: { year?: number; month?: number }) {
   return useQuery({
-    queryKey: ["monthClose"],
-    queryFn: async () => get<unknown[]>(MONTH_CLOSE),
+    queryKey: ["monthClose", opts],
+    queryFn: async () =>
+      get<unknown | null>(withQuery(`${MONTH_CLOSE}/monthly`, opts)),
   });
 }

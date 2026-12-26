@@ -33,7 +33,7 @@ test("useIncomes fetches incomes from the API", async () => {
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
   expect(result.current.data).toEqual(incomes);
-  expect(apiClient.get).toHaveBeenCalledWith("/api/v1/incomes");
+  expect(apiClient.get).toHaveBeenCalledWith("/api/v1/incomes/monthly");
 });
 
 test("useExpenses returns expenses data once resolved", async () => {
@@ -47,7 +47,7 @@ test("useExpenses returns expenses data once resolved", async () => {
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
   expect(result.current.data).toEqual(expenses);
-  expect(apiClient.get).toHaveBeenCalledWith("/api/v1/expenses");
+  expect(apiClient.get).toHaveBeenCalledWith("/api/v1/expenses/monthly");
 });
 
 test("useDebts reflects loading then success state", async () => {
