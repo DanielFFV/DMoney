@@ -1,4 +1,5 @@
 import js from "@eslint/js";
+import globals from "globals";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
 import typescriptParser from "@typescript-eslint/parser";
 import reactPlugin from "eslint-plugin-react";
@@ -13,7 +14,7 @@ export default [
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
       ecmaVersion: 2020,
-      globals: { browser: true, es2020: true, node: true },
+      globals: { ...globals.browser, ...globals.node },
       parser: typescriptParser,
       parserOptions: {
         ecmaFeatures: { jsx: true },

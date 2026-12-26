@@ -20,7 +20,7 @@ function Dashboard() {
   return (
     <main>
       <h2>Dashboard</h2>
-      <p>Bienvenido a FinControl. Tu plataforma de finanzas personales.</p>
+      <p>Bienvenido. Tu plataforma de finanzas personas.</p>
     </main>
   );
 }
