@@ -261,6 +261,30 @@ class CashFlow:
 
 
 @dataclass
+class Anomaly:
+    """Domain model for an anomaly detected in monthly figures.
+
+    Produced by the insights service when a category's spending in the current
+    month deviates significantly from its historical pattern (IQR/z-score).
+    """
+
+    category: str
+    """Expense category where the anomaly was detected."""
+
+    amount: int
+    """Actual amount spent in the current month, in COP (integer)."""
+
+    expected: int
+    """Expected amount based on historical average, in COP (integer)."""
+
+    severity: str
+    """Severity level: 'low', 'medium', or 'high'."""
+
+    message: str
+    """Human-readable description of the anomaly."""
+
+
+@dataclass
 class MonthClose:
     """Domain model for month close."""
     id: int
