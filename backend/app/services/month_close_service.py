@@ -229,7 +229,9 @@ class MonthCloseService:
             "detail": detail,
         }
 
-    async def _checklist_income(self, user_id: int, start_date: date, end_date: date) -> dict[str, Any]:
+    async def _checklist_income(
+        self, user_id: int, start_date: date, end_date: date
+    ) -> dict[str, Any]:
         detail = "Sin ingresos registrados"
         income_recorded = False
         if self._income_repo is not None:
@@ -244,7 +246,9 @@ class MonthCloseService:
             "detail": detail,
         }
 
-    async def _checklist_expenses(self, user_id: int, start_date: date, end_date: date) -> dict[str, Any]:
+    async def _checklist_expenses(
+        self, user_id: int, start_date: date, end_date: date
+    ) -> dict[str, Any]:
         detail = "Sin gastos registrados"
         expenses_recorded = False
         if self._expense_repo is not None:
@@ -260,6 +264,12 @@ class MonthCloseService:
         }
 
     async def _checklist_debts(self, user_id: int) -> dict[str, Any]:
+        """Estado de deudas para el checklist.
+
+        Las deudas existentes no son un bloqueo para cerrar el mes: un usuario
+        puede tener saldo de deuda y cerrar igual. Por este ítem siempre se
+        devuelve ``"pass"``; el saldo de deuda solo se informa en ``detail``.
+        """
         detail = "Sin deudas activas"
         if self._debt_repo is not None:
             total_debt = await self._debt_repo.get_total(user_id)
@@ -273,7 +283,14 @@ class MonthCloseService:
         }
 
     async def perform_close(self, user_id: int, year: int, month: int) -> MonthClose:
-        """Calcula los totales del mes y guarda el cierre mensual en BD."""
+        """Calcula los totales del mes y guarda el cierre mensual en BD.
+
+        Nota: un mes con saldo negativo (pérdida) sí puede cerrarse. Esta ruta
+        persiste a través del repositorio directamente, por lo que no aplica la
+        validación ``net_savings >= 0`` de ``add_month_close`` (esa validación
+        solo rige el uso directo de ese método). Se permite cierre con pérdida
+        para no bloquear operaciones legítimas de cierre mensual.
+        """
         start_date, end_date = _period_bounds(year, month)
         now = datetime.now(UTC)
 
@@ -315,7 +332,8 @@ class MonthCloseService:
                 is_closed=True,
                 closed_at=now,
             )
-            assert updated is not None
+            if updated is None:
+                raise RuntimeError("month close update returned None")
             return updated
 
         return await self._month_close_repo.add(
@@ -338,5 +356,10 @@ class MonthCloseService:
         return await self._month_close_repo.get_monthly(user_id, year, month)
 
     async def list_closes(self, user_id: int) -> list[MonthClose]:
-        """Lista todos los cierres realizados."""
+        """Lista todos los cierres realizados.
+
+        Devuelve hasta los primeros 1000 cierres (límite de paginación por
+        seguridad); para conjuntos mayores de 1000 registros se paginará
+        externamente.
+        """
         return list(await self._month_close_repo.get_recent(user_id, limit=1000))
