@@ -29,6 +29,7 @@ export function Ingresos() {
   );
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<IncomeFormData | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     data: incomes,
@@ -68,6 +69,7 @@ export function Ingresos() {
   });
 
   const onSubmit = async (data: IncomeFormData) => {
+    setSubmitError(null);
     try {
       await apiClient.post("/api/v1/incomes", {
         category: data.category,
@@ -79,8 +81,12 @@ export function Ingresos() {
       reset();
       setShowForm(false);
       setFormData(null);
-    } catch {
-      // Error handling: en una app real se mostraría un toast
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Error al guardar el ingreso. Intenta de nuevo.",
+      );
     }
   };
 
@@ -250,6 +256,17 @@ export function Ingresos() {
           >
             Nuevo ingreso
           </h2>
+          {submitError && (
+            <p
+              style={{
+                color: "#b91c1c",
+                fontSize: "0.875rem",
+                marginBottom: "1rem",
+              }}
+            >
+              {submitError}
+            </p>
+          )}
           <form
             onSubmit={handleSubmit(onSubmit)}
             style={{

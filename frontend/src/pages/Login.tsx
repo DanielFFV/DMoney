@@ -1,7 +1,7 @@
 import { useState, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import { login } from "../api/auth";
+import { login, getCurrentUser } from "../api/auth";
 
 /**
  * Login: formulario de autenticación.
@@ -25,7 +25,11 @@ export function Login() {
     setError("");
     try {
       const res = await login({ email, password });
-      loginUser(res.access_token, { id: 1, email, name: email.split("@")[0] });
+      const userInfo = await getCurrentUser();
+      loginUser(res.access_token, {
+        id: userInfo.id,
+        email: userInfo.email,
+      });
       navigate("/");
     } catch {
       setError("Credenciales inválidas. Intenta de nuevo.");

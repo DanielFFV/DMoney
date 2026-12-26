@@ -30,6 +30,14 @@ export interface LogoutResponse {
   message: string;
 }
 
+/** Usuario devuelto por /api/v1/users/me. */
+export interface UserResponse {
+  id: number;
+  email: string;
+  is_active: boolean;
+  created_at: string;
+}
+
 /** Autentica usuario y devuelve par access + refresh token. */
 export async function login(data: LoginRequest): Promise<TokenResponse> {
   const res = await apiClient.post<TokenResponse>(AUTH.LOGIN, data);
@@ -51,5 +59,11 @@ export async function logout(data: RefreshRequest): Promise<LogoutResponse> {
 /** Verifica que el token de acceso vigente siga siendo válido. */
 export async function verify(): Promise<VerifyResponse> {
   const res = await apiClient.get<VerifyResponse>(AUTH.VERIFY);
+  return res.data;
+}
+
+/** Obtiene la información del usuario autenticado desde /api/v1/users/me. */
+export async function getCurrentUser(): Promise<UserResponse> {
+  const res = await apiClient.get<UserResponse>(AUTH.ME);
   return res.data;
 }

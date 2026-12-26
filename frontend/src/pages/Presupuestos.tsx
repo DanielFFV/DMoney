@@ -32,6 +32,7 @@ export function Presupuestos() {
   );
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<BudgetFormData | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     data: budgets,
@@ -75,6 +76,7 @@ export function Presupuestos() {
   });
 
   const onSubmit = async (data: BudgetFormData) => {
+    setSubmitError(null);
     try {
       await apiClient.post("/api/v1/budgets", {
         category: data.category,
@@ -87,8 +89,12 @@ export function Presupuestos() {
       reset();
       setShowForm(false);
       setFormData(null);
-    } catch {
-      // Error handling
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Error al guardar el presupuesto. Intenta de nuevo.",
+      );
     }
   };
 
@@ -293,6 +299,17 @@ export function Presupuestos() {
           >
             Nuevo presupuesto
           </h2>
+          {submitError && (
+            <p
+              style={{
+                color: "#b91c1c",
+                fontSize: "0.875rem",
+                marginBottom: "1rem",
+              }}
+            >
+              {submitError}
+            </p>
+          )}
           <form
             onSubmit={handleSubmit(onSubmit)}
             style={{

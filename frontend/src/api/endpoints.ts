@@ -12,6 +12,7 @@ export const AUTH = {
   REFRESH: `${API_V1}/auth/refresh`,
   LOGOUT: `${API_V1}/auth/logout`,
   VERIFY: `${API_V1}/auth/verify`,
+  ME: `${API_V1}/users/me`,
 } as const;
 
 export const INCOMES = `${API_V1}/incomes`;

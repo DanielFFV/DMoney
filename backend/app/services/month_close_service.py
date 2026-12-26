@@ -96,10 +96,10 @@ class MonthCloseService:
             raise ValueError("total_income must be non-negative")
         if total_expenses < 0:
             raise ValueError("total_expenses must be non-negative")
-        if net_savings < 0:
-            raise ValueError("net_savings must be non-negative")
         if net_worth < 0:
             raise ValueError("net_worth must be non-negative")
+        # net_savings may be negative (mes con pérdida). perform_close permite
+        # cierres con saldo negativo para no bloquear operaciones legítimas.
 
         return await self._month_close_repo.add(
             user_id=user_id,

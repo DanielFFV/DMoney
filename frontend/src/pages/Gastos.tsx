@@ -29,6 +29,7 @@ export function Gastos() {
   );
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState<ExpenseFormData | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     data: expenses,
@@ -68,6 +69,7 @@ export function Gastos() {
   });
 
   const onSubmit = async (data: ExpenseFormData) => {
+    setSubmitError(null);
     try {
       await apiClient.post("/api/v1/expenses", {
         category: data.category,
@@ -79,8 +81,12 @@ export function Gastos() {
       reset();
       setShowForm(false);
       setFormData(null);
-    } catch {
-      // Error handling: en una app real se mostraría un toast
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Error al guardar el gasto. Intenta de nuevo.",
+      );
     }
   };
 
@@ -252,6 +258,17 @@ export function Gastos() {
           >
             Nuevo gasto
           </h2>
+          {submitError && (
+            <p
+              style={{
+                color: "#b91c1c",
+                fontSize: "0.875rem",
+                marginBottom: "1rem",
+              }}
+            >
+              {submitError}
+            </p>
+          )}
           <form
             onSubmit={handleSubmit(onSubmit)}
             style={{
