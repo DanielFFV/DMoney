@@ -52,9 +52,7 @@ class BudgetService:
             return None
         return domain
 
-    async def get_monthly_budgets(
-        self, user_id: int, year: int, month: int
-    ) -> Sequence[Budget]:
+    async def get_monthly_budgets(self, user_id: int, year: int, month: int) -> Sequence[Budget]:
         """Get all budgets for a specific month."""
         return await self._repo.get_monthly(user_id, year, month)
 
@@ -66,9 +64,7 @@ class BudgetService:
         subcategory: str | None = None,
     ) -> Budget | None:
         """Get budget for a specific period and category."""
-        return await self._repo.get_by_period_category(
-            user_id, period_start, category, subcategory
-        )
+        return await self._repo.get_by_period_category(user_id, period_start, category, subcategory)
 
     async def update_budget(
         self, budget_id: int, user_id: int, **kwargs: dict[str, Any]
@@ -79,18 +75,14 @@ class BudgetService:
             return None
         return await self._repo.update(budget_id, **kwargs)
 
-    async def delete_budget(
-        self, budget_id: int, user_id: int, **kwargs: dict[str, Any]
-    ) -> bool:
+    async def delete_budget(self, budget_id: int, user_id: int, **kwargs: dict[str, Any]) -> bool:
         """Delete a budget record, only if it belongs to the given user."""
         existing = await self._repo.get_by_id(budget_id)
         if existing is None or existing.user_id != user_id:
             return False
         return await self._repo.delete(budget_id)
 
-    async def get_total_allocated(
-        self, user_id: int, period_start: date, period_end: date
-    ) -> int:
+    async def get_total_allocated(self, user_id: int, period_start: date, period_end: date) -> int:
         """Get total allocated budget for a period."""
         return await self._repo.get_total_allocated(user_id, period_start, period_end)
 
