@@ -1,6 +1,18 @@
 import { test, expect } from "@playwright/test";
 import { login } from "./helpers/authHelpers";
 
+/**
+ * Flujo de Avalancha de deudas.
+ *
+ * NOTA (Task 6.4, Fix Loop Round 2): la página de avalancha de deudas AÚN NO
+ * está implementada en la aplicación (no existe ruta ni página de avalancha,
+ * ni plan de pagos, ni recomendación de avalancha). Por esta razón este spec
+ * NO testa la funcionalidad de avalancha en sí; solo cubre el requisito previo
+ * (listado de deudas con saldos) sobre el cual se construirá la avalancha.
+ *
+ * Cuando se implemente la página de avalancha, este spec debe ampliarse para
+ * cubrir: crear deuda, ver plan de pagos y ver recomendación de avalancha.
+ */
 test.describe("Avalancha de deudas", () => {
   test("usuario puede navegar a deudas y ver el listado (requisito previo a la avalancha)", async ({
     page,
