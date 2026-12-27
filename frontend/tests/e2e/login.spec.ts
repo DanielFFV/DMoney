@@ -14,9 +14,9 @@ test.describe("Autenticación (login)", () => {
     page,
   }) => {
     await page.goto("/login");
-    await page.fill('input[name="email"]', "test@example.com");
-    await page.fill('input[name="password"]', "wrongpassword");
-    await page.click('button[type="submit"]');
+    await page.locator('input[name="email"]').fill("test@example.com");
+    await page.locator('input[name="password"]').fill("wrongpassword");
+    await page.locator('button[type="submit"]').click();
     await expect(page).toHaveURL("/login");
     await expect(page.getByText(/Credenciales inválidas/)).toBeVisible();
   });

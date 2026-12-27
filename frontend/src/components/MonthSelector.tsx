@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useId } from "react";
 
 /**
  * Selector de mes y año. Llama a onChange con { year, month } cuando cambia.
@@ -33,6 +33,11 @@ export function MonthSelector({
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: 10 }, (_, i) => currentYear - 5 + i);
 
+  // IDs únicos por instancia para evitar ids HTML duplicados cuando el
+  // componente se monta más de una vez en la página.
+  const monthId = useId();
+  const yearId = useId();
+
   return (
     <div
       style={{
@@ -43,9 +48,9 @@ export function MonthSelector({
         color: "#374151",
       }}
     >
-      <label htmlFor="month-select">Mes:</label>
+      <label htmlFor={monthId}>Mes:</label>
       <select
-        id="month-select"
+        id={monthId}
         value={selectedMonth}
         onChange={(e) => {
           const m = parseInt(e.target.value, 10);
@@ -64,9 +69,9 @@ export function MonthSelector({
           </option>
         ))}
       </select>
-      <label htmlFor="year-select">Año:</label>
+      <label htmlFor={yearId}>Año:</label>
       <select
-        id="year-select"
+        id={yearId}
         value={selectedYear}
         onChange={(e) => {
           const y = parseInt(e.target.value, 10);
