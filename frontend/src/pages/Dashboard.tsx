@@ -8,6 +8,7 @@ import {
   useCashFlow,
 } from "../api/queries";
 import { MonthSelector } from "../components/MonthSelector";
+import { StatCard } from "../components/StatCard";
 import { formatCOP } from "../components/currency";
 
 /**
@@ -35,18 +36,11 @@ export function Dashboard() {
     month: selectedMonth,
   });
 
-  const incomes =
-    (incomesQuery.data as Array<{ amount: number }> | undefined) ?? [];
-  const expenses =
-    (expensesQuery.data as Array<{ amount: number }> | undefined) ?? [];
-  const debts =
-    (debtsQuery.data as Array<{ current_balance: number }> | undefined) ?? [];
-  const investments =
-    (investmentsQuery.data as Array<{ current_value: number }> | undefined) ??
-    [];
-  const cashFlows =
-    (cashFlowQuery.data as
-      Array<{ amount: number; running_balance: number }> | undefined) ?? [];
+  const incomes = incomesQuery.data ?? [];
+  const expenses = expensesQuery.data ?? [];
+  const debts = debtsQuery.data ?? [];
+  const investments = investmentsQuery.data ?? [];
+  const cashFlows = cashFlowQuery.data ?? [];
 
   const totalIncome = incomes.reduce((sum, i) => sum + i.amount, 0);
   const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
@@ -220,7 +214,7 @@ export function Dashboard() {
           <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
             {debts.map((debt) => (
               <li
-                key={debt.current_balance}
+                key={debt.id}
                 style={{
                   padding: "0.5rem 0",
                   borderBottom: "1px solid #e5e7eb",
@@ -232,56 +226,6 @@ export function Dashboard() {
           </ul>
         )}
       </section>
-    </div>
-  );
-}
-
-interface StatCardProps {
-  title: string;
-  value: string;
-  variant: "green" | "red" | "blue" | "orange" | "purple" | "indigo";
-}
-
-function StatCard({ title, value, variant }: StatCardProps) {
-  const variantColors: Record<string, string> = {
-    green: "#15803d",
-    red: "#b91c1c",
-    blue: "#2563eb",
-    orange: "#d97706",
-    purple: "#7e22ce",
-    indigo: "#4338ca",
-  };
-
-  return (
-    <div
-      style={{
-        background: "#ffffff",
-        border: "1px solid #e5e7eb",
-        borderRadius: "0.5rem",
-        padding: "1rem",
-        borderTop: `4px solid ${variantColors[variant]}`,
-      }}
-    >
-      <p
-        style={{
-          fontSize: "0.875rem",
-          color: "#6b7280",
-          margin: 0,
-          marginBottom: "0.5rem",
-        }}
-      >
-        {title}
-      </p>
-      <p
-        style={{
-          fontSize: "1.5rem",
-          fontWeight: "bold",
-          color: "#111827",
-          margin: 0,
-        }}
-      >
-        {value}
-      </p>
     </div>
   );
 }

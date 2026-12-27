@@ -43,20 +43,7 @@ export function Presupuestos() {
     month: selectedMonth,
   });
 
-  const budgetList =
-    (budgets as
-      | Array<{
-          id: number;
-          category: string;
-          subcategory: string | null;
-          allocated_amount: number;
-          spent_amount: number;
-          alert_threshold_pct: number;
-          alert_triggered: boolean;
-          period_start: string;
-          period_end: string;
-        }>
-      | undefined) ?? [];
+  const budgetList = budgets ?? [];
 
   const {
     register,

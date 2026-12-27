@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMonthClose } from "../api/queries";
 import { MonthSelector } from "../components/MonthSelector";
+import { StatCard } from "../components/StatCard";
 import { formatCOP } from "../components/currency";
 
 /**
@@ -23,19 +24,7 @@ export function CierreMensual() {
     month: selectedMonth,
   });
 
-  const close = monthClose as {
-    period_start: string;
-    period_end: string;
-    total_income: number;
-    total_expenses: number;
-    net_savings: number;
-    net_worth: number;
-    savings_rate: number;
-    total_debt_balance: number;
-    total_investment_value: number;
-    debt_paid_this_month: number;
-    is_closed: boolean;
-  } | null;
+  const close = monthClose;
 
   if (isLoading) return <p>Cargando cierre mensual...</p>;
   if (isError)
@@ -173,56 +162,6 @@ export function CierreMensual() {
           </p>
         </section>
       </div>
-    </div>
-  );
-}
-
-interface StatCardProps {
-  title: string;
-  value: string;
-  variant: "green" | "red" | "blue" | "indigo" | "purple" | "orange";
-}
-
-function StatCard({ title, value, variant }: StatCardProps) {
-  const variantColors: Record<string, string> = {
-    green: "#15803d",
-    red: "#b91c1c",
-    blue: "#2563eb",
-    indigo: "#4338ca",
-    purple: "#7e22ce",
-    orange: "#d97706",
-  };
-
-  return (
-    <div
-      style={{
-        background: "#ffffff",
-        border: "1px solid #e5e7eb",
-        borderRadius: "0.5rem",
-        padding: "1rem",
-        borderTop: `4px solid ${variantColors[variant]}`,
-      }}
-    >
-      <p
-        style={{
-          fontSize: "0.875rem",
-          color: "#6b7280",
-          margin: 0,
-          marginBottom: "0.5rem",
-        }}
-      >
-        {title}
-      </p>
-      <p
-        style={{
-          fontSize: "1.5rem",
-          fontWeight: "bold",
-          color: "#111827",
-          margin: 0,
-        }}
-      >
-        {value}
-      </p>
     </div>
   );
 }

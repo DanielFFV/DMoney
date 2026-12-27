@@ -40,17 +40,7 @@ export function Gastos() {
     month: selectedMonth,
   });
 
-  const expenseList =
-    (expenses as
-      | Array<{
-          id: number;
-          amount: number;
-          category: string;
-          description: string;
-          merchant: string | null;
-          spent_at: string;
-        }>
-      | undefined) ?? [];
+  const expenseList = expenses ?? [];
 
   const {
     register,

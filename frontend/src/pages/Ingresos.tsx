@@ -40,17 +40,7 @@ export function Ingresos() {
     month: selectedMonth,
   });
 
-  const incomeList =
-    (incomes as
-      | Array<{
-          id: number;
-          amount: number;
-          category: string;
-          description: string;
-          source: string;
-          received_at: string;
-        }>
-      | undefined) ?? [];
+  const incomeList = incomes ?? [];
 
   const {
     register,

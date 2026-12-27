@@ -1,4 +1,4 @@
-import { Outlet, Navigate, useNavigate } from "react-router-dom";
+import { Outlet, Navigate, Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
 const NAV_ITEMS = [
@@ -55,9 +55,9 @@ export function Layout() {
         </div>
         <nav>
           {NAV_ITEMS.map((item) => (
-            <a
+            <Link
               key={item.path}
-              href={item.path}
+              to={item.path}
               style={{
                 display: "block",
                 padding: "0.5rem 0.75rem",
@@ -68,7 +68,7 @@ export function Layout() {
               }}
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div

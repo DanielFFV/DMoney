@@ -11,6 +11,15 @@ import {
   CASH_FLOW,
   MONTH_CLOSE,
 } from "./endpoints";
+import type {
+  Income,
+  Expense,
+  Debt,
+  Investment,
+  Budget,
+  CashFlow,
+  MonthClose,
+} from "./types";
 
 export const queryClient = new QueryClient();
 
@@ -39,7 +48,7 @@ function withQuery(
 export function useIncomes(opts?: { year?: number; month?: number }) {
   return useQuery({
     queryKey: ["incomes", opts],
-    queryFn: async () => get<unknown[]>(withQuery(`${INCOMES}/monthly`, opts)),
+    queryFn: async () => get<Income[]>(withQuery(`${INCOMES}/monthly`, opts)),
   });
 }
 
@@ -47,7 +56,7 @@ export function useIncomes(opts?: { year?: number; month?: number }) {
 export function useExpenses(opts?: { year?: number; month?: number }) {
   return useQuery({
     queryKey: ["expenses", opts],
-    queryFn: async () => get<unknown[]>(withQuery(`${EXPENSES}/monthly`, opts)),
+    queryFn: async () => get<Expense[]>(withQuery(`${EXPENSES}/monthly`, opts)),
   });
 }
 
@@ -55,7 +64,7 @@ export function useExpenses(opts?: { year?: number; month?: number }) {
 export function useDebts() {
   return useQuery({
     queryKey: ["debts", "active"],
-    queryFn: async () => get<unknown[]>(`${DEBTS}/active`),
+    queryFn: async () => get<Debt[]>(`${DEBTS}/active`),
   });
 }
 
@@ -63,7 +72,7 @@ export function useDebts() {
 export function useInvestments() {
   return useQuery({
     queryKey: ["investments", "active"],
-    queryFn: async () => get<unknown[]>(`${INVESTMENTS}/active`),
+    queryFn: async () => get<Investment[]>(`${INVESTMENTS}/active`),
   });
 }
 
@@ -71,7 +80,7 @@ export function useInvestments() {
 export function useBudgets(opts?: { year?: number; month?: number }) {
   return useQuery({
     queryKey: ["budgets", opts],
-    queryFn: async () => get<unknown[]>(withQuery(`${BUDGETS}/monthly`, opts)),
+    queryFn: async () => get<Budget[]>(withQuery(`${BUDGETS}/monthly`, opts)),
   });
 }
 
@@ -96,7 +105,7 @@ export function useCashFlow(opts?: { year?: number; month?: number }) {
   return useQuery({
     queryKey: ["cashFlow", opts],
     queryFn: async () =>
-      get<unknown[]>(withQuery(`${CASH_FLOW}/monthly`, opts)),
+      get<CashFlow[]>(withQuery(`${CASH_FLOW}/monthly`, opts)),
   });
 }
 
@@ -105,6 +114,6 @@ export function useMonthClose(opts?: { year?: number; month?: number }) {
   return useQuery({
     queryKey: ["monthClose", opts],
     queryFn: async () =>
-      get<unknown | null>(withQuery(`${MONTH_CLOSE}/monthly`, opts)),
+      get<MonthClose | null>(withQuery(`${MONTH_CLOSE}/monthly`, opts)),
   });
 }

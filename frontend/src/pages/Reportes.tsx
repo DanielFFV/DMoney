@@ -3,6 +3,7 @@ import { useIncomes } from "../api/queries";
 import { useExpenses } from "../api/queries";
 import { useBudgets } from "../api/queries";
 import { MonthSelector } from "../components/MonthSelector";
+import { StatCard } from "../components/StatCard";
 import { formatCOP } from "../components/currency";
 
 /**
@@ -29,18 +30,9 @@ export function Reportes() {
     month: selectedMonth,
   });
 
-  const incomeList =
-    (incomes as Array<{ amount: number; category: string }> | undefined) ?? [];
-  const expenseList =
-    (expenses as Array<{ amount: number; category: string }> | undefined) ?? [];
-  const budgetList =
-    (budgets as
-      | Array<{
-          category: string;
-          allocated_amount: number;
-          spent_amount: number;
-        }>
-      | undefined) ?? [];
+  const incomeList = incomes ?? [];
+  const expenseList = expenses ?? [];
+  const budgetList = budgets ?? [];
 
   const totalIncome = incomeList.reduce((sum, i) => sum + i.amount, 0);
   const totalExpenses = expenseList.reduce((sum, e) => sum + e.amount, 0);
@@ -104,7 +96,7 @@ export function Reportes() {
         />
         <StatCard
           title="Tasa de ahorro"
-          value={`${((netSavings / totalIncome) * 100).toFixed(1)}%`}
+          value={`${totalIncome > 0 ? ((netSavings / totalIncome) * 100).toFixed(1) : 0}%`}
           variant="indigo"
         />
       </div>
@@ -242,54 +234,6 @@ export function Reportes() {
           )}
         </section>
       </div>
-    </div>
-  );
-}
-
-interface StatCardProps {
-  title: string;
-  value: string;
-  variant: "green" | "red" | "blue" | "indigo";
-}
-
-function StatCard({ title, value, variant }: StatCardProps) {
-  const variantColors: Record<string, string> = {
-    green: "#15803d",
-    red: "#b91c1c",
-    blue: "#2563eb",
-    indigo: "#4338ca",
-  };
-
-  return (
-    <div
-      style={{
-        background: "#ffffff",
-        border: "1px solid #e5e7eb",
-        borderRadius: "0.5rem",
-        padding: "1rem",
-        borderTop: `4px solid ${variantColors[variant]}`,
-      }}
-    >
-      <p
-        style={{
-          fontSize: "0.875rem",
-          color: "#6b7280",
-          margin: 0,
-          marginBottom: "0.5rem",
-        }}
-      >
-        {title}
-      </p>
-      <p
-        style={{
-          fontSize: "1.5rem",
-          fontWeight: "bold",
-          color: "#111827",
-          margin: 0,
-        }}
-      >
-        {value}
-      </p>
     </div>
   );
 }
